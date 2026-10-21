@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-30T18:29:39.534Z",
+  "generatedAt": "2026-10-21T03:33:07.676Z",
   "sourceVersions": {
     "core": "8.4.1",
-    "plus": "1.1.15"
+    "plus": "1.1.16"
   },
   "effects": [
     {
@@ -14217,6 +14217,660 @@
         }
       ],
       "parameterCount": 38
+    },
+    {
+      "id": "livingshadows",
+      "label": "Living Shadows",
+      "kind": "filter",
+      "package": "plus",
+      "group": "environmental",
+      "description": "Animated tendrils and humanoid shadows with glowing eyes and mouths, automatic appearances, manual placement, and token-directed reaching.",
+      "parameterCount": 49,
+      "parameters": [
+        {
+          "id": "belowTokens",
+          "label": "Below Tokens",
+          "type": "checkbox",
+          "default": true,
+          "description": "Places Living Shadows behind token artwork in the effect stack. This changes whether tokens appear in front of the effect; it does not change where the effect is generated."
+        },
+        {
+          "id": "belowTiles",
+          "label": "Below Tiles",
+          "type": "checkbox",
+          "default": false,
+          "tooltip": "Renders effects underneath overhead tiles visually.",
+          "description": "Places Living Shadows below overhead tile artwork. Enable it when roofs, canopies, or other overhead tiles should cover the effect."
+        },
+        {
+          "id": "belowForeground",
+          "label": "Below Foreground",
+          "type": "checkbox",
+          "default": false,
+          "tooltip": "Renders effects underneath foreground coverage visually.",
+          "description": "Places Living Shadows below foreground coverage so foreground artwork can visually cover the effect."
+        },
+        {
+          "id": "levels",
+          "label": "Levels",
+          "type": "scene-levels",
+          "default": [],
+          "tooltip": "Limit this scene effect to selected scene levels. Leave All Levels selected to render everywhere.",
+          "sceneOnly": true,
+          "description": "Limits Living Shadows to the selected Scene Levels. Leave All Levels selected when the effect should appear at every elevation."
+        },
+        {
+          "id": "manualPlacement",
+          "label": "Manual Placement",
+          "type": "checkbox",
+          "default": false,
+          "description": "Uses saved map positions instead of automatic appearances. Each new placement captures its size, facing, type, styles, tint, opacity, motion, glow, and token-interaction settings. Later changes to these controls affect new placements, not existing ones."
+        },
+        {
+          "id": "placementDirection",
+          "label": "Placement Direction",
+          "type": "range",
+          "default": 90,
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "showWhen": {
+            "manualPlacement": true
+          },
+          "description": "Sets the facing for new manually placed shadows: 0 degrees points right, 90 up, 180 left, and 270 down. Clicking uses this value; dragging from the anchor sets the direction from the drag."
+        },
+        {
+          "id": "placementActions",
+          "label": "Manual Placement Controls",
+          "type": "filter-actions",
+          "default": "",
+          "managementOnly": true,
+          "showWhen": {
+            "manualPlacement": true
+          },
+          "description": "Provides Place, Delete, and Clear for the current Scene or Region behavior. Place adds a shadow using the current controls; Delete removes a nearby placement; Clear removes placements in that scope. Right-click or press Escape to finish placing or deleting."
+        },
+        {
+          "id": "color",
+          "label": "Tint",
+          "type": "color",
+          "default": {
+            "value": "#42314f",
+            "apply": false
+          },
+          "description": "Tints the shadowed parts of the map while keeping the underlying artwork visible. With Apply disabled, shadows use black. In Manual Placement, the tint is captured separately for each new shadow."
+        },
+        {
+          "id": "soundFxEnabled",
+          "label": "Sound FX",
+          "type": "checkbox",
+          "default": false,
+          "description": "Enables audio for Living Shadows when a matching active FXMaster+ SoundFX rule is available. This setting does not create sound by itself."
+        },
+        {
+          "id": "soundFxManualSoundIds",
+          "label": "Sound FX Sounds",
+          "type": "multi-select",
+          "default": [],
+          "options": {},
+          "allowEmpty": true,
+          "showWhen": {
+            "soundFxEnabled": true
+          },
+          "availabilityDetail": "the matching enabled SoundFX rule uses Multi-Sound Mode = Manual with at least two configured sounds",
+          "tooltip": "Choose which sounds are eligible when a matching manual SoundFX rule supplies multiple sounds.",
+          "description": "Limits Living Shadows to selected sounds when a matching enabled SoundFX rule uses Multi-Sound Mode = Manual with at least two configured sounds. Leave the selection empty to use the rule's normal sound selection."
+        },
+        {
+          "id": "scale",
+          "label": "Scale",
+          "type": "range",
+          "default": 0.45,
+          "min": 0.1,
+          "max": 1,
+          "step": 0.01,
+          "description": "Changes the size and spacing of automatically generated shadow clusters. In Manual Placement, it sets the size of the next shadow without resizing shadows already placed."
+        },
+        {
+          "id": "density",
+          "label": "Density",
+          "type": "range",
+          "default": 0.45,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "hideWhen": {
+            "manualPlacement": true
+          },
+          "description": "Sets the proportion of automatic shadow positions that are populated. A value of 0 removes automatic shadows. Manual Placement uses the saved positions instead, so Density is hidden in that mode."
+        },
+        {
+          "id": "opacity",
+          "label": "Opacity",
+          "type": "range",
+          "default": 0.7,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "description": "Sets how strongly each shadow darkens the artwork beneath it and how visible its glowing features are. In Manual Placement, each shadow keeps the opacity chosen when it was placed."
+        },
+        {
+          "id": "speed",
+          "label": "Speed",
+          "type": "range",
+          "default": 0.25,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "description": "Sets the animation rate for swaying, stepping, and reaching without rescaling the automatic Visible Time or Fade Time durations. At 0, motion and appearance timers freeze. Each manual placement keeps its own Speed."
+        },
+        {
+          "id": "lingerTime",
+          "label": "Visible Time (Seconds)",
+          "type": "range",
+          "default": 24,
+          "min": 1,
+          "max": 120,
+          "step": 1,
+          "hideWhen": {
+            "manualPlacement": true
+          },
+          "description": "Sets the number of seconds an automatic tendril cluster or humanoid stays at full visibility. Its fade-in and fade-out are additional time. Manual shadows remain present instead of using this appearance cycle."
+        },
+        {
+          "id": "fadeTime",
+          "label": "Fade Time (Seconds)",
+          "type": "range",
+          "default": 3,
+          "min": 0.25,
+          "max": 10,
+          "step": 0.25,
+          "hideWhen": {
+            "manualPlacement": true
+          },
+          "description": "Sets the length of each fade into and out of an automatic appearance, in seconds. Both transitions use this duration separately. It does not control the overall effect fade when the effect is enabled or disabled."
+        },
+        {
+          "id": "movement",
+          "label": "Movement",
+          "type": "range",
+          "default": 0.55,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "description": "Adjusts the amount of local stepping, limb movement, and tendril flexing around each shadow anchor. Larger values make the motion more pronounced. Reaching toward tokens has separate Reach Frequency and Reach Strength controls."
+        },
+        {
+          "id": "reach",
+          "label": "Shadow Reach",
+          "type": "range",
+          "default": 0.55,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "description": "Adjusts tendril length and the elongation of humanoid silhouettes. It affects the shape and extent of a shadow; Interaction Radius separately determines how far away an eligible token can be."
+        },
+        {
+          "id": "softness",
+          "label": "Edge Softness",
+          "type": "range",
+          "default": 0.25,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "description": "Blurs the boundary of the shadow shape. Lower values keep its edge more distinct; higher values make the outline diffuse without increasing the number of shadows."
+        },
+        {
+          "id": "sway",
+          "label": "Sway",
+          "type": "range",
+          "default": 0.6,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "description": "Adjusts curved bending in the shadows, including tendril curls and the lean of humanoid shapes. Use Movement for the overall motion amount and Speed for its animation rate."
+        },
+        {
+          "id": "tendrils",
+          "label": "Tendrils",
+          "type": "checkbox",
+          "default": true,
+          "description": "Allows tendril clusters to appear automatically. In Manual Placement, it also shows or hides saved tendril placements and controls whether new placements can be tendrils. Hiding the type does not delete its placements."
+        },
+        {
+          "id": "tendrilStyles",
+          "label": "Tendril Styles",
+          "type": "multi-select",
+          "default": [
+            "creeping",
+            "roots",
+            "hooks",
+            "wisps"
+          ],
+          "allowEmpty": false,
+          "showWhen": {
+            "tendrils": true
+          },
+          "options": {
+            "creeping": "Creeping Tendrils",
+            "roots": "Branching Roots",
+            "hooks": "Hooked Tentacles",
+            "wisps": "Shadow Wisps"
+          },
+          "description": "Chooses the tendril shapes available for each cluster: Creeping Tendrils, Branching Roots, Hooked Tentacles, or Shadow Wisps. A cluster keeps its chosen shape during an appearance. Manual placements retain the styles selected when placed."
+        },
+        {
+          "id": "branching",
+          "label": "Branching",
+          "type": "range",
+          "default": 0.65,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "tendrils": true
+          },
+          "description": "Adds side branches to the main tendrils and smaller forks at higher values. At 0, only the main stems remain. Branches flex with their parent tendril."
+        },
+        {
+          "id": "creepiness",
+          "label": "Tendril Creepiness",
+          "type": "range",
+          "default": 0.75,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "tendrils": true
+          },
+          "description": "Makes tendril motion less even, adding pauses, abrupt extensions, shudders, and slower retreats. Reduce it for smoother motion, or adjust Movement to reduce how far the tendrils move."
+        },
+        {
+          "id": "thickness",
+          "label": "Tendril Thickness",
+          "type": "range",
+          "default": 0.4,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "tendrils": true
+          },
+          "description": "Adjusts the width of the tendril stems and branches. It changes their silhouette rather than the size of the whole cluster or the number of clusters."
+        },
+        {
+          "id": "tendrilEyes",
+          "label": "Glowing Tendril Eyes",
+          "type": "color",
+          "default": {
+            "value": "#1aff94",
+            "apply": false
+          },
+          "showWhen": {
+            "tendrils": true
+          },
+          "description": "Adds glowing eyes along the tendrils and branches. Enable Apply to show the eyes and choose their color. Tendril Eyes Frequency, Duration, and Intensity control their appearances separately from humanoid facial features."
+        },
+        {
+          "id": "tendrilEyesIntensity",
+          "label": "Tendril Eyes Intensity",
+          "type": "range",
+          "default": 0.75,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "tendrils": true,
+            "tendrilEyes": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Adjusts the brightness of tendril eyes and their surrounding glow. At 0 they are not visible. Their visibility is also affected by the shadow opacity and automatic appearance fades."
+        },
+        {
+          "id": "tendrilEyesFrequency",
+          "label": "Tendril Eyes Frequency",
+          "type": "range",
+          "default": 0.35,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "tendrils": true,
+            "tendrilEyes": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Changes both the number of tendril eyes that may appear and the gap between eye appearances. Higher values allow more frequent appearances and up to five eyes per cluster; 0 disables them."
+        },
+        {
+          "id": "tendrilEyesDuration",
+          "label": "Tendril Eyes Duration (Seconds)",
+          "type": "range",
+          "default": 5,
+          "min": 1,
+          "max": 20,
+          "step": 0.5,
+          "showWhen": {
+            "tendrils": true,
+            "tendrilEyes": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Sets the length of a tendril eye appearance in seconds, including its opening and closing. An eye can blink during that interval while staying attached to its moving strand."
+        },
+        {
+          "id": "humanoids",
+          "label": "Humanoid Silhouettes",
+          "type": "checkbox",
+          "default": true,
+          "description": "Allows humanoid silhouettes to appear automatically. In Manual Placement, it also shows or hides saved humanoids and controls whether new placements can be humanoids. Hiding the type does not delete its placements."
+        },
+        {
+          "id": "humanoidStyles",
+          "label": "Humanoid Styles",
+          "type": "multi-select",
+          "default": [
+            "slender",
+            "gaunt",
+            "hunched",
+            "broad",
+            "cloaked",
+            "wraith"
+          ],
+          "allowEmpty": false,
+          "showWhen": {
+            "humanoids": true
+          },
+          "options": {
+            "slender": "Slender",
+            "gaunt": "Gaunt",
+            "hunched": "Hunched",
+            "broad": "Broad",
+            "cloaked": "Cloaked",
+            "wraith": "Wraith"
+          },
+          "description": "Chooses the available humanoid builds: Slender, Gaunt, Hunched, Broad, Cloaked, or Wraith. The build stays consistent during each appearance; saved placements keep their chosen style selection."
+        },
+        {
+          "id": "humanoidEyes",
+          "label": "Glowing Humanoid Eyes",
+          "type": "color",
+          "default": {
+            "value": "#ff421c",
+            "apply": false
+          },
+          "showWhen": {
+            "humanoids": true
+          },
+          "description": "Adds a pair of glowing eyes to humanoid shadows, with intermittent blinking. Enable Apply to show them and choose their color. When Glowing Mouth is also enabled, the eyes use Mouth Frequency and Mouth Duration instead of their separate timing controls."
+        },
+        {
+          "id": "humanoidEyesIntensity",
+          "label": "Humanoid Eyes Intensity",
+          "type": "range",
+          "default": 0.75,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "humanoids": true,
+            "humanoidEyes": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Sets the brightness of the humanoid eye pair and its glow. At 0 the eyes are not visible. This remains independent of Mouth Intensity even when the eyes share the mouth timing."
+        },
+        {
+          "id": "humanoidEyesFrequency",
+          "label": "Humanoid Eyes Frequency",
+          "type": "range",
+          "default": 0.35,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "humanoids": true,
+            "humanoidEyes": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "hideWhen": {
+            "humanoidMouth": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Sets how often humanoid eyes appear when Glowing Mouth is disabled. Higher values shorten the pauses between appearances; 0 hides eye-only appearances. With Glowing Mouth enabled, Mouth Frequency replaces this control."
+        },
+        {
+          "id": "humanoidEyesDuration",
+          "label": "Humanoid Eyes Duration (Seconds)",
+          "type": "range",
+          "default": 5,
+          "min": 1,
+          "max": 20,
+          "step": 0.5,
+          "showWhen": {
+            "humanoids": true,
+            "humanoidEyes": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "hideWhen": {
+            "humanoidMouth": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Sets the duration of an eye-only appearance in seconds, including its fades. Blinks can occur within that interval. With Glowing Mouth enabled, Mouth Duration replaces this control."
+        },
+        {
+          "id": "humanoidMouth",
+          "label": "Glowing Mouth",
+          "type": "color",
+          "default": {
+            "value": "#ff702b",
+            "apply": false
+          },
+          "showWhen": {
+            "humanoids": true
+          },
+          "description": "Adds an animated glowing smile or frown to humanoid shadows. Enable Apply to show it and choose its color. When humanoid eyes are enabled as well, both facial features use the mouth timing controls."
+        },
+        {
+          "id": "mouthStyles",
+          "label": "Mouth Style",
+          "type": "multi-select",
+          "default": [
+            "smile",
+            "frown"
+          ],
+          "allowEmpty": false,
+          "showWhen": {
+            "humanoids": true,
+            "humanoidMouth": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "options": {
+            "smile": "Smile",
+            "frown": "Frown"
+          },
+          "description": "Selects Smile, Frown, or both for glowing humanoid mouths. With both selected, each mouth appearance can choose either expression. Saved placements retain the selection used when they were placed."
+        },
+        {
+          "id": "humanoidMouthIntensity",
+          "label": "Mouth Intensity",
+          "type": "range",
+          "default": 0.75,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "humanoids": true,
+            "humanoidMouth": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Adjusts the brightness of the mouth and its surrounding glow independently from the eyes. At 0 the mouth is invisible; its timing can still control enabled humanoid eyes."
+        },
+        {
+          "id": "humanoidMouthFrequency",
+          "label": "Mouth Frequency",
+          "type": "range",
+          "default": 0.35,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "humanoids": true,
+            "humanoidMouth": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Sets how often the glowing mouth appears. Higher values shorten the gap between appearances. Enabled humanoid eyes share this schedule; 0 stops both synchronized facial appearances."
+        },
+        {
+          "id": "humanoidMouthDuration",
+          "label": "Mouth Duration (Seconds)",
+          "type": "range",
+          "default": 5,
+          "min": 1,
+          "max": 20,
+          "step": 0.5,
+          "showWhen": {
+            "humanoids": true,
+            "humanoidMouth": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Sets the length of a mouth appearance in seconds, including fading and the smile or frown animation. Enabled humanoid eyes share this interval but can still blink during it."
+        },
+        {
+          "id": "smileWidth",
+          "label": "Mouth Width",
+          "type": "range",
+          "default": 0.65,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "humanoids": true,
+            "humanoidMouth": {
+              "operator": "applied",
+              "value": true
+            }
+          },
+          "description": "Adjusts how wide the animated mouth can become relative to the humanoid head. It applies to both Smile and Frown styles."
+        },
+        {
+          "id": "apparitionFrequency",
+          "label": "Appearance Frequency",
+          "type": "range",
+          "default": 0.25,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "hideWhen": {
+            "manualPlacement": true
+          },
+          "description": "Shortens the pause between automatic shadow appearances as the value increases. At 0, automatic humanoids do not appear, but tendrils can still appear. This control is hidden in Manual Placement."
+        },
+        {
+          "id": "tokenInteraction",
+          "label": "Token Interaction",
+          "type": "checkbox",
+          "default": false,
+          "description": "Allows shadows to reach toward nearby visible tokens in the effect area. Automatic humanoids can turn toward a target; manually placed humanoids keep their facing. The effect does not move tokens or change their documents."
+        },
+        {
+          "id": "tokenInteractionRadius",
+          "label": "Interaction Radius",
+          "type": "range",
+          "default": 4,
+          "min": 0.5,
+          "max": 12,
+          "step": 0.5,
+          "showWhen": {
+            "tokenInteraction": true
+          },
+          "description": "Sets the maximum distance between a shadow and an eligible token in grid spaces. It controls target detection, not limb length. Shadow Reach and Reach Strength adjust the resulting reach."
+        },
+        {
+          "id": "tokenInteractionFrequency",
+          "label": "Reach Frequency",
+          "type": "range",
+          "default": 0.35,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "tokenInteraction": true
+          },
+          "description": "Adjusts how often shadows extend toward nearby tokens, hold the reaching pose, and withdraw. A value of 0 stops token-directed reaching without disabling the rest of the effect."
+        },
+        {
+          "id": "tokenInteractionStrength",
+          "label": "Reach Strength",
+          "type": "range",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "tokenInteraction": true
+          },
+          "description": "Sets how pronounced token-directed turning and reaching become. At 0 there is no token-directed reach. Manually placed humanoids retain their saved facing even while reaching."
+        },
+        {
+          "id": "darknessActivationEnabled",
+          "label": "Darkness Activation",
+          "type": "checkbox",
+          "default": false,
+          "tooltip": "Only render the effect while scene darkness is within the configured range.",
+          "description": "Restricts Living Shadows to a configured Scene Darkness range instead of rendering at every darkness level."
+        },
+        {
+          "id": "darknessActivationRange",
+          "label": "Darkness Activation Range",
+          "type": "range-dual",
+          "default": {
+            "min": 0,
+            "max": 1
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "showWhen": {
+            "darknessActivationEnabled": true
+          },
+          "tooltip": "Minimum and maximum scene darkness values where the effect remains active.",
+          "description": "Sets the minimum and maximum Scene Darkness values where Living Shadows remains visible."
+        },
+        {
+          "id": "fadePercent",
+          "label": "Edge Fade %",
+          "type": "range",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "regionOnly": true,
+          "tooltip": "Softens the edge of this filter inside a Region. A value of 0 creates a hard edge; higher values create a wider transition.",
+          "description": "Controls the edge fade for Living Shadows when it is used in an FXMaster: Filter Effects Region behavior. A value of 0 creates a hard Region boundary; higher values soften the transition between filtered and unfiltered areas."
+        }
+      ]
     }
   ],
   "presets": [
@@ -14998,7 +15652,7 @@
     }
   ],
   "referenceFormat": 3,
-  "normalizedAt": "2026-09-30T18:39:54.269Z",
+  "normalizedAt": "2026-10-21T03:37:15.265Z",
   "customParticleBases": [
     {
       "id": "custom-directional-drift",

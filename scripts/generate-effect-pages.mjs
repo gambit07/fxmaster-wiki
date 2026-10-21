@@ -28,6 +28,7 @@ const groupContext = {
 const groupDisplayLabel = (group) => group === 'creatures' ? 'Animals' : titleCase(group);
 
 function groupContextFor(effect) {
+  if (effect.id === 'livingshadows') return 'Living Shadows draws animated shadow shapes over the map rather than creating tokens or using the silhouettes of existing tokens. It can fill a Scene, stay inside a Region, or use manually placed shadows.';
   const context = effect.id === 'fireworks'
     ? 'Use Fireworks for a repeating display across a Scene or within a Region. Burst and Dragon modes have separate timing and shape controls.'
     : groupContext[effect.group] ?? '';
@@ -40,6 +41,12 @@ function groupContextFor(effect) {
 }
 
 const effectShowcases = {
+  livingshadows: {
+      "src": "/videos/living-shadows.mp4",
+      "description": "Preview shows Living Shadows with glowing eyes and mouths",
+      "mapName": "Cze & Peku",
+      "mapUrl": "https://www.czepeku.com/"
+  },
   fireworks: {
     src: '/videos/fireworks-dragon.mp4',
     description: 'Preview shows Fireworks in Dragon mode',
@@ -214,6 +221,13 @@ function effectShowcaseMarkup(effect) {
 }
 
 const specialNotes = {
+  livingshadows: [
+      "Below Tokens is enabled by default. Adjust the shared layer controls when the shadows should cover token artwork instead.",
+      "Use Density, Visible Time (Seconds), Fade Time (Seconds), and Appearance Frequency for automatic shadows. Manual Placement replaces that cycle with persistent saved positions.",
+      "To place only one shadow type, enable Tendrils or Humanoid Silhouettes on its own before placing. With both enabled, each new placement can choose either type.",
+      "In Manual Placement, set the appearance and interaction controls before using Place. To change an existing shadow, delete it and place a replacement with the new settings.",
+      "Glowing Mouth controls the timing of enabled humanoid eyes. Mouth Frequency at 0 hides both synchronized facial features, even if the eye toggle remains enabled."
+  ],
   fireworks: [
     'Choose Firework Mode first. Burst Style, Shells per Volley, and Sparks per Shell apply to Burst; the Flight controls apply to Dragon.',
     'Top Down changes the viewpoint. Firework Size (grid units) and Launch Height (grid units) are also limited by the available Scene or Region area.',
@@ -422,6 +436,7 @@ const specialNotes = {
 };
 
 const importantControlIds = {
+  livingshadows: ["manualPlacement", "tendrils", "humanoids", "movement", "reach", "tendrilEyes", "humanoidMouth", "tokenInteraction"],
   fireworks: ['fireworkMode', 'topDown', 'palette', 'frequency', 'burstRadius', 'dragonPatterns', 'dragonDirection', 'dragonTravel', 'dragonSpeed', 'aboveDarkness'],
   bats: ['orbit', 'directionalMovement', 'dropShadow', 'shadowOnly', 'density'],
   birds: ['animations', 'orbit', 'directionalMovement', 'dropShadow', 'density'],
@@ -469,6 +484,71 @@ const importantControlIds = {
 };
 
 const effectOverviews = {
+  livingshadows: `## Automatic appearances
+
+With **Manual Placement** off, the effect generates shadows across the Scene or Region. **Tendrils** and **Humanoid Silhouettes** select the available types. With both enabled and **Appearance Frequency** above 0, each appearance has an equal chance of using either type rather than always placing both together.
+
+| Control | What to adjust |
+|---|---|
+| Scale | Size and spacing of automatic shadow clusters. |
+| Density | How many cluster positions contain shadows. At 0, no automatic shadows render. |
+| Visible Time (Seconds) | Time at full visibility, not including the fades. |
+| Fade Time (Seconds) | Duration of each fade-in and fade-out. |
+| Appearance Frequency | Pause between appearances; higher values shorten the pause. At 0, automatic humanoids are hidden, but tendrils can still appear. |
+| Speed | Pace of motion. It does not shorten the configured Visible Time or Fade Time; 0 freezes motion and the appearance timers. |
+
+**Movement** adjusts stepping and limb actions, **Shadow Reach** changes the length of the silhouettes, and **Sway** changes their bending. Use **Tendril Creepiness** for more hesitant, uneven tendril movement, or lower it for smoother motion.
+
+## Shadow styles
+
+**Tendril Styles** offers **Creeping Tendrils**, **Branching Roots**, **Hooked Tentacles**, and **Shadow Wisps**. **Branching** adds side shoots and smaller forks; **Tendril Thickness** changes their width.
+
+**Humanoid Styles** offers **Slender**, **Gaunt**, **Hunched**, **Broad**, **Cloaked**, and **Wraith** silhouettes. Select one style for a consistent look or several for variety. A shadow keeps its form during an appearance, and manual placements keep their saved style selections.
+
+**Tint**, **Opacity**, and **Edge Softness** control how the shapes blend with the artwork. Tint is disabled by default, producing black shadows rather than applying the saved tint color.
+
+## Glowing eyes and mouths
+
+Enable the Apply switch beside **Glowing Tendril Eyes**, **Glowing Humanoid Eyes**, or **Glowing Mouth** to add that feature, then choose its color. All three are disabled by default. Their glow is part of the filter, not a Foundry light source.
+
+Tendril eyes have their own intensity, frequency, and duration. They appear along the stems and branches and can blink while moving with the tendrils. Increasing **Tendril Eyes Frequency** also allows more eyes per cluster.
+
+For humanoids, **Mouth Style** selects **Smile**, **Frown**, or both. **Mouth Width** controls how wide the expression becomes.
+
+When **Glowing Mouth** and **Glowing Humanoid Eyes** are both enabled, the eyes follow **Mouth Frequency** and **Mouth Duration (Seconds)**. The separate eye frequency and duration controls are hidden in that case. Eye and mouth intensity remain independent, and the eyes can still blink within the shared appearance. Setting **Mouth Frequency** to 0 stops both synchronized features.
+
+## Manual Placement
+
+Enable Living Shadows and **Manual Placement** through <span class="fxm-control-label" data-control="filters">Filter Effects</span> or an **FXMaster: Filter Effects** Region behavior. Choose the shadow type and appearance before placing it.
+
+| Control | Action |
+|---|---|
+| Place | Click the map to add a shadow using Placement Direction, or drag from its anchor toward the desired facing. |
+| Delete | Click near a saved shadow anchor to remove that placement. |
+| Clear | Remove saved placements for the current Scene or Region behavior. |
+
+**Placement Direction** uses 0 degrees for right, 90 for up, 180 for left, and 270 for down. Right-click or press **Escape** to leave the placement tool. Placements are saved as they are added or removed; there are no separate Undo or Save placement buttons.
+
+Each placement keeps its type, size, facing, tint, opacity, selected styles, movement settings, eye and mouth settings, and token interaction settings. Changing those controls prepares the next placement rather than modifying shadows already placed. Delete and replace an existing shadow to give it different settings.
+
+**Tendrils** and **Humanoid Silhouettes** still show or hide saved shadows of their type. Layer placement, Scene Levels, darkness visibility, and Region display controls remain shared. Region placements must be inside that Region and belong to that specific behavior.
+
+**Density**, **Visible Time (Seconds)**, **Fade Time (Seconds)**, and **Appearance Frequency** are hidden in Manual Placement. Saved shadows remain present while the effect and their type are enabled, subject to the shared visibility controls and their saved opacity. Their movement and glowing features continue using their saved settings.
+
+## Token interaction
+
+Enable **Token Interaction** to let shadows reach toward nearby visible tokens. **Interaction Radius** sets the detection distance in grid spaces; **Reach Frequency** controls how often they extend, pause, and withdraw; **Reach Strength** controls the amount of turning and extension. **Shadow Reach** also affects the silhouette length.
+
+Automatic humanoids can turn toward tokens. Manually placed humanoids keep their saved facing while reaching. Tokens must be visible and within the effect's Region and Level scope where applicable; hidden tokens are not revealed. Reaching does not move tokens or change their documents.
+
+In Manual Placement, these settings are saved per shadow. Set them before placing a shadow that should react to tokens.
+
+## Scene and Region placement
+
+Living Shadows starts with **Below Tokens** enabled. **Below Tiles**, **Below Foreground**, darkness activation, and [Manage Layers](../../../../regions/manage-layers/) control where it appears relative to the map and other effects.
+
+For a local patch of shadows, enable it through **FXMaster: Filter Effects** on a Region. **Edge Fade %** softens the boundary of the whole Region effect; **Edge Softness** changes the edges of individual shadows. [Token Enters and Token Exits](../../../../regions/#events) can control when the Region behavior becomes active.
+`,
   fireworks: `## Burst and Dragon modes
 
 **Firework Mode** selects a conventional **Burst** display or a flying **Dragon** made of sparks. Both can run across the Scene or inside **FXMaster: Particle Effects** on a Region.
@@ -732,6 +812,7 @@ The shared ribbon controls are **Aurora Count**, **Intensity**, **Speed**, **Rib
 
 
 const exampleOverrides = {
+  livingshadows: {"manualPlacement": false, "tendrils": true, "humanoids": true, "scale": 0.45, "density": 0.45, "speed": 0.25, "humanoidEyes": {"value": "#ff421c", "apply": true}, "humanoidMouth": {"value": "#ff702b", "apply": true}, "mouthStyles": ["smile", "frown"]},
   fireworks: { fireworkMode: 'dragon', dragonPatterns: ['circular', 'figure8'], dragonDuration: 15000, dragonTravel: 0.6, dragonSpeed: 0.5, aboveDarkness: true },
   rain: { topDown: true, splash: true, direction: 270, speed: 0.2, density: 0.4, backgroundEnabled: false },
   snow: { topDown: true, direction: 270, speed: 0.25, density: 0.4, backgroundEnabled: false },

@@ -131,6 +131,18 @@ function conditionOperator(operator, value = undefined) {
 function patchConditionalVisibility(effect, parameter) {
   const hideOrbitOrTopDown = [{ orbit: true }, { topDown: true }];
 
+  if (effect.id === 'livingshadows') {
+    for (const rule of ['showWhen', 'hideWhen']) {
+      const condition = parameter[rule];
+      if (!condition || typeof condition !== 'object' || Array.isArray(condition)) continue;
+      for (const key of Object.keys(condition)) {
+        if (!key.endsWith('_apply')) continue;
+        condition[key.slice(0, -6)] = conditionOperator('applied', condition[key]);
+        delete condition[key];
+      }
+    }
+  }
+
   if (effect.id === 'fireworks' && /^fireworkColor[1-5]$/.test(parameter.id)) {
     parameter.showWhen = { palette: conditionOperator('contains', 'custom') };
   }

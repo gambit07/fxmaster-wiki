@@ -87,14 +87,14 @@ if (!Array.isArray(reference.presets) || reference.presets.length === 0) fail('R
 if (reference.referenceFormat !== 3) fail(`Expected reference format 3; found ${reference.referenceFormat ?? 'none'}.`);
 if (!reference.sourceVersions?.core || !reference.sourceVersions?.plus) fail('Reference data is missing source version metadata.');
 if (reference.sourceVersions.core !== '8.4.1') fail(`Expected FXMaster source version 8.4.1; found ${reference.sourceVersions.core}.`);
-if (reference.sourceVersions.plus !== '1.1.15') fail(`Expected FXMaster+ source version 1.1.15; found ${reference.sourceVersions.plus}.`);
+if (reference.sourceVersions.plus !== '1.1.16') fail(`Expected FXMaster+ source version 1.1.16; found ${reference.sourceVersions.plus}.`);
 
 const expectedCounts = {
-  effects: 44,
+  effects: 45,
   coreParticles: 16,
   coreFilters: 8,
   plusParticles: 10,
-  plusFilters: 10,
+  plusFilters: 11,
   customParticleBases: 4,
   presetFamilies: 42,
   presetVariants: 63,
@@ -137,6 +137,7 @@ const effectLabelCounts = new Map();
 for (const effect of reference.effects ?? []) effectLabelCounts.set(effect.label, (effectLabelCounts.get(effect.label) ?? 0) + 1);
 
 const integratedOverviewMarkers = {
+  livingshadows: '## Automatic appearances',
   rain: '## Rain presentation',
   snow: '## Airborne and settled snow',
   snowstorm: '## Snowstorm layers',
@@ -515,6 +516,59 @@ for (const preset of reference.presets ?? []) {
   for (const effectId of listedEffects) if (!effectRuntimeIds.has(effectId)) fail(`${key} references unknown effect: ${effectId}`);
 }
 
+const livingShadows = reference.effects.find((effect) => effect.id === 'livingshadows');
+if (!livingShadows || livingShadows.package !== 'plus' || livingShadows.kind !== 'filter' || livingShadows.group !== 'environmental') {
+  fail('Living Shadows must be an FXMaster+ environmental filter.');
+} else {
+  const params = new Map(livingShadows.parameters.map((parameter) => [parameter.id, parameter]));
+  if (livingShadows.parameterCount !== 49) fail('Living Shadows must include 49 Scene and Region parameter entries.');
+  if (params.get('belowTokens')?.default !== true) fail('Living Shadows must default Below Tokens to On.');
+  if (params.get('manualPlacement')?.default !== false) fail('Living Shadows must default to automatic placement.');
+  if (params.has('aboveDarkness')) fail('Living Shadows does not expose Above Darkness.');
+  for (const id of ['density', 'lingerTime', 'fadeTime', 'apparitionFrequency']) {
+    if (params.get(id)?.hideWhen?.manualPlacement !== true) fail(`Living Shadows ${id} must be hidden in Manual Placement.`);
+  }
+  for (const id of ['placementDirection', 'placementActions']) {
+    if (params.get(id)?.showWhen?.manualPlacement !== true) fail(`Living Shadows ${id} must require Manual Placement.`);
+  }
+  for (const [id, color] of [['tendrilEyes', '#1aff94'], ['humanoidEyes', '#ff421c'], ['humanoidMouth', '#ff702b']]) {
+    const value = params.get(id)?.default;
+    if (!value || value.apply !== false || value.value !== color) fail(`Living Shadows ${id} has an incorrect color default.`);
+  }
+  for (const [id, choices] of [['tendrilStyles', ['creeping', 'roots', 'hooks', 'wisps']], ['humanoidStyles', ['slender', 'gaunt', 'hunched', 'broad', 'cloaked', 'wraith']], ['mouthStyles', ['smile', 'frown']]]) {
+    const parameter = params.get(id);
+    if (JSON.stringify(parameter?.default) !== JSON.stringify(choices) || parameter?.allowEmpty !== false || JSON.stringify(Object.keys(parameter?.options ?? {})) !== JSON.stringify(choices)) {
+      fail(`Living Shadows ${id} must include every supported style by default.`);
+    }
+  }
+  for (const id of ['humanoidEyesFrequency', 'humanoidEyesDuration']) {
+    if (JSON.stringify(params.get(id)?.hideWhen) !== JSON.stringify({ humanoidMouth: { operator: 'applied', value: true } })) {
+      fail(`Living Shadows ${id} must be hidden when Glowing Mouth is enabled.`);
+    }
+  }
+  for (const parameter of livingShadows.parameters) {
+    for (const rule of ['showWhen', 'hideWhen']) {
+      for (const [key, expected] of Object.entries(parameter[rule] ?? {})) {
+        if (key.endsWith('_apply')) fail(`Living Shadows ${parameter.id} exposes an internal Apply field instead of its color control.`);
+        if (expected?.operator === 'applied' && (params.get(key)?.type !== 'color' || typeof expected.value !== 'boolean')) {
+          fail(`Living Shadows ${parameter.id} has an invalid color Apply condition.`);
+        }
+      }
+    }
+  }
+  const pagePath = path.join(docsRoot, 'reference/effects/details/livingshadows.mdx');
+  if (fs.existsSync(pagePath)) {
+    const page = read(pagePath);
+    for (const marker of ['## Automatic appearances', '## Shadow styles', '## Glowing eyes and mouths', '## Manual Placement', '## Token interaction', '## Scene and Region placement', '| Place |', '| Delete |', '| Clear |', 'each appearance has an equal chance', 'Changing those controls prepares the next placement', 'Mouth Frequency', 'Mouth Duration (Seconds)', 'manually placed humanoids', 'Edge Fade %']) {
+      if (!page.toLowerCase().includes(marker.toLowerCase())) fail(`Living Shadows documentation is missing: ${marker}`);
+    }
+    if (/\| (Undo|Save) \|/.test(page)) fail('Living Shadows must not document unavailable placement buttons.');
+  }
+}
+if (!read(path.join(root, 'src/components/ParameterTable.astro')).includes("case 'applied':")) {
+  fail('ParameterTable must format color Apply conditions using the friendly parameter label.');
+}
+
 const fireworks = reference.effects.find((effect) => effect.id === 'fireworks');
 if (!fireworks || fireworks.kind !== 'particle' || fireworks.group !== 'ambient' || fireworks.package !== 'plus') {
   fail('Fireworks must be an FXMaster+ Ambient particle effect.');
@@ -770,7 +824,7 @@ for (const customBaseId of expectedCustomBaseParameters.keys()) {
 }
 
 const homeContent = read(path.join(docsRoot, 'index.mdx'));
-if (!homeContent.includes('[Browse all 44 effects →]')) fail('The home page has a stale effect count.');
+if (!homeContent.includes('[Browse all 45 effects →]')) fail('The home page has a stale effect count.');
 
 const ogImagePath = path.join(root, 'public/og-image-1.0.4.png');
 if (!fs.existsSync(ogImagePath)) fail('The refreshed 1.0.4 social preview image is missing.');
@@ -787,15 +841,15 @@ for (const marker of [
 }
 
 const packageJson = JSON.parse(read(path.join(root, 'package.json')));
-if (packageJson.version !== '1.0.6') fail(`Expected package version 1.0.6; found ${packageJson.version}.`);
+if (packageJson.version !== '1.0.7') fail(`Expected package version 1.0.7; found ${packageJson.version}.`);
 
 const installationContent = read(path.join(docsRoot, 'getting-started/installation.mdx'));
 if (!installationContent.includes('../../plus/access/')) fail('Installation does not link to Accessing FXMaster+.');
 
 const comparisonSource = read(path.join(docsRoot, 'getting-started/fxmaster-vs-plus.mdx'));
 for (const phrase of [
-  'FXMaster+ adds 20 more effects:',
-  '- 10 filter effects, including',
+  'FXMaster+ adds 21 more effects:',
+  '- 11 filter effects, including',
   '/reference/effects/details/neon/',
 ]) {
   if (!comparisonSource.includes(phrase)) fail(`FXMaster vs. FXMaster+ has stale effect totals or listings: ${phrase}`);
@@ -805,7 +859,7 @@ if (comparisonSource.includes('FXMaster+ adds 19 more effects:') || comparisonSo
 }
 
 const compatibilitySource = read(path.join(docsRoot, 'reference/compatibility.md'));
-const expectedCompatibility = 'FXMaster+ 1.1.15 supports Foundry VTT 13 and 14. FXMaster 8.4.1 or newer is required.';
+const expectedCompatibility = 'FXMaster+ 1.1.16 supports Foundry VTT 13 and 14. FXMaster 8.4.2 or newer is required.';
 if (!compatibilitySource.includes(expectedCompatibility)) fail('Compatibility is missing the direct FXMaster+ version requirement.');
 const expectedLevelsCompatibility = "FXMaster supports Foundry's core Levels functionality in Foundry VTT V14. The Levels module used with Foundry VTT V13 is not supported.";
 if (!compatibilitySource.includes(expectedLevelsCompatibility)) fail('Compatibility is missing the Foundry VTT 14 core Levels support note.');
@@ -1698,6 +1752,7 @@ for (const sourceFile of screenshotReferenceFiles) {
 }
 
 const expectedEffectShowcases = {
+  livingshadows: ['/videos/living-shadows.mp4', 'Preview shows Living Shadows with glowing eyes and mouths'],
   auroraborealis: ['/videos/aurora-borealis.mp4', 'Preview shows Aurora Borealis being played in Horizon mode'],
   bubbles: ['/videos/bubbles.mp4', 'Preview shows Bubbles being played with Token Trails enabled'],
   duststorm: ['/videos/duststorm.mp4', 'Preview shows Duststorm and Sandstorm enabled together'],
@@ -1743,6 +1798,7 @@ if (fs.existsSync(path.join(root, 'public/videos/sakura-blossom.mp4'))) {
 }
 
 const expectedMapMakerCredits = {
+  livingshadows: ['Cze & Peku', 'https://www.czepeku.com/'],
   "auroraborealis": [
     "Cze & Peku",
     "https://www.czepeku.com/"

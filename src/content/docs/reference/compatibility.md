@@ -7,10 +7,10 @@ description: Supported FXMaster and FXMaster+ versions, Levels compatibility, PS
 
 | Module | Version |
 |---|---|
-| FXMaster | 8.4.1 |
-| FXMaster+ | 1.1.15 |
+| FXMaster | 8.4.2 or newer |
+| FXMaster+ | 1.1.16 |
 
-FXMaster+ 1.1.15 supports Foundry VTT 13 and 14. FXMaster 8.4.1 or newer is required.
+FXMaster+ 1.1.16 supports Foundry VTT 13 and 14. FXMaster 8.4.2 or newer is required.
 
 ### FXMaster+
 

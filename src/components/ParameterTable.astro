@@ -117,6 +117,8 @@ function formatConditionEntry(parameterId: string, expected: unknown): string {
 
   const formattedValue = formatConditionValue(parameterId, expected.value);
   switch (expected.operator) {
+    case 'applied':
+      return `${label} = ${formatValue(expected.value)}`;
     case '>':
     case '>=':
     case '<':
