@@ -1,8 +1,8 @@
 ---
 title: "Fireflies"
-description: "Glowing fireflies with ambient movement, light-like bloom, and configurable density."
+description: "Fireflies drift, orbit, or follow a heading. Control the glow, flash rate, and wander of individual insects."
 sidebar:
-  order: 15
+  order: 16
   badge:
     text: "FXMaster+"
     variant: caution
@@ -19,7 +19,7 @@ import EffectShowcase from '../../../../../components/EffectShowcase.astro';
 
 <EffectShowcase src="/videos/fireflies.mp4" title="Fireflies" description="Preview shows Fireflies enabled" mapName="Sanctum of Maps" mapUrl="https://www.patreon.com/sanctumofmaps" />
 
-Glowing fireflies with ambient movement, light-like bloom, and configurable density.
+Fireflies drift, orbit, or follow a heading. Control the glow, flash rate, and wander of individual insects.
 
 Animal effects add moving subjects to a Scene without creating tokens. Scale and Density control the population, while the available movement controls determine how they travel around the map. This effect also includes Token Avoidance controls for steering around eligible tokens. In a Region, Region Boundary Avoidance can keep the animals away from its outer edges and holes while Orbit is off.
 
@@ -29,15 +29,23 @@ Animal effects add moving subjects to a Scene without creating tokens. Scale and
 | Effect kind | Particle effect |
 | Category | Animals |
 | Runtime type | `fireflies` |
-| Exposed parameters | 25 |
+| Exposed parameters | 31 |
+
+## Light and flight
+
+Start with **Glow** for brightness, **Glow Size** for the halo and **Flash Rate** for the rhythm of each insect. For scattered lights, leave **Orbit** and **Directional Movement** off and use **Wander** to set how freely the insects turn.
+
+For a circling swarm, choose **Orbit Direction** and **Orbit Distance**. For a stream of insects, turn Orbit off, enable **Directional Movement**, then choose a heading or turn on **Synchronized Direction**. **Directional Spread** adds variation around that heading.
 
 ## Important controls
 
-- **Orbit:** Makes fireflies circulate around the effect area instead of only crossing the canvas in a straight or drifting path.
-- **Directional Movement:** Makes fireflies travel in the configured Direction instead of relying only on the effect's default random movement.
-- **Token Avoidance:** Makes fireflies steer away from eligible tokens instead of moving directly through them.
-- **Avoidance Radius:** Sets how far from an eligible token fireflies begin changing course.
-- **Density:** Changes how many fireflies are visible or spawned at once. It does not change their size.
+- **Glow** — Controls the brightness of each luminous halo.
+- **Glow Size** — Widens the halo around the insect without changing the size of the sprite.
+- **Flash Rate** — Controls how often individual fireflies brighten and dim.
+- **Wander** — Adjusts how far fireflies stray from a straight path as they drift.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
+- **Synchronized Direction** — Lets Fireflies follow Wind or Duststorm. A source in the same Region takes priority. With no active source, the effect keeps its own heading.
+- **Token Avoidance** — Makes fireflies steer away from eligible tokens instead of moving directly through them.
 
 ## Setup notes
 
@@ -56,27 +64,28 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikifireflies_p",
     "type": "fireflies",
     "options": {
-      "belowTokens": false,
-      "tint": {
-        "value": "#FFFFFF",
-        "apply": false
-      },
-      "orbit": false,
-      "directionalMovement": false,
-      "scale": 0.27
+      "glow": 0.65,
+      "glowSize": 0.45,
+      "wander": 0.4,
+      "flashRate": 0.35,
+      "density": 0.25
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikifireflies_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

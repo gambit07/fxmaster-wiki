@@ -16,6 +16,8 @@ An effect may support one, both, or neither. **Background** is an optional layer
 
 [Rain](../../reference/effects/details/rain/), [Hail](../../reference/effects/details/hail/), [Snow](../../reference/effects/details/snow/), [Snowstorm](../../reference/effects/details/snowstorm/), [Embers](../../reference/effects/details/embers/), and related effects expose overhead behavior. Select **Top Down** before adjusting scale, rotation, density, direction, or splash presentation because the visual meaning of those values will change.
 
+In **Top Down** mode, Rain and Snowstorm keep moving while the camera pans or zooms. Once the camera settles, the old and new views overlap for half a second as the effect recenters.
+
 ## Background modes
 
 Persistent surfaces commonly support:
@@ -26,6 +28,10 @@ Persistent surfaces commonly support:
 - **Opacity and material controls:** define the final appearance.
 
 [Rain](../../reference/effects/details/rain/) uses wet ground with reflection and shimmer. [Snow](../../reference/effects/details/snow/) and [Snowstorm](../../reference/effects/details/snowstorm/) use accumulating snow and trails. [Autumn Leaves](../../reference/effects/details/autumnleaves/), [Summer Leaves](../../reference/effects/details/summerleaves/), [Sakura Blossoms](../../reference/effects/details/sakurablossoms/) use piles and lift interactions. [Sandstorm](../../reference/effects/details/sandstorm/) and [Duststorm](../../reference/effects/details/duststorm/) use drift, ripple, migration, and refill.
+
+**Sweeping Snow** in [Snowstorm](../../reference/effects/details/snowstorm/) is an independent moving layer. Use it with **Background** off for a blizzard over bare ground.
+
+[Lava](../../reference/effects/details/lava/) uses **Background** to cool into rock. Select **Full Coverage** for solid rock immediately or **Fill Over Time** to advance from the downstream end toward the source.
 
 ## Token interaction
 
@@ -44,11 +50,13 @@ Background interaction is generally configured in this order:
 
 A narrow, readable path usually looks better than a very large disturbance radius.
 
-Foundry's highlighted movement spaces can be hidden with **Disable Grid Movement Highlighting** under **Configure Settings → Module Settings**. This leaves token movement, ruler paths, waypoints, and measurement unchanged.
+[Water](../../reference/effects/details/water/) adds wakes and optional stationary ripples through **Token Trails**. The matching feature in [Water Options](../../plus/water-module-settings/) must also be enabled.
 
 ## Elevation thresholds
 
-An interaction elevation threshold prevents tokens outside the intended surface plane from disturbing the background. This is useful for flying tokens, elevated platforms, or multi-level scenes.
+For Rain, Snow, Snowstorm and the leaf backgrounds, **Token Elevation Threshold** limits how far above the surface a token can leave a trail. A value of **0** excludes tokens above the surface. Clear the field to show **∞** and allow any elevation.
+
+The [Water filter](../../reference/effects/details/water/) measures the distance both above and below the Level surface for Scene effects. Region Water uses the Region’s shape, elevation bounds and Level selection instead.
 
 ## Performance approach
 

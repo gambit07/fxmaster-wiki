@@ -2,7 +2,7 @@
 title: "Rain"
 description: "Procedural rain with side-view or top-down rendering, splashes, wet ground backgrounds, and token trails."
 sidebar:
-  order: 31
+  order: 33
   badge:
     text: "FXMaster"
     variant: tip
@@ -33,7 +33,7 @@ Weather effects can cover a full Scene or be limited to Regions. Configure the p
 
 ## Rain presentation
 
-Rain has separate normal and Top Down presentations. Choose **Top Down** before tuning movement because it changes how the rain, direction, and splash layer are rendered.
+In Top Down mode, Rain recenters with a half-second crossfade after a pan or zoom settles. Choose **Top Down** before tuning movement because it changes how the rain, direction, and splash layer are rendered.
 
 ### Airborne rain and splashes
 
@@ -49,12 +49,12 @@ Within an enabled Rain effect, **Background** adds a persistent wet surface with
 
 ## Important controls
 
-- **Top Down:** Switches Rain to the overhead presentation intended for top-down maps. This changes particle projection and movement, so set it before finalizing scale and direction.
-- **Splash:** Enables animated impact splashes where the rain reaches the scene surface.
-- **Splash Density:** Scales only the animated rain-splash population. Falling rain still uses the main Density control.
-- **Direction:** Sets the primary travel direction for rain streaks. Directional Spread can add variation around this angle.
-- **Background:** Render a persistent wet-surface layer behind the rain effect. The layer follows the effect's stack placement, scene or Region mask, Levels selection, and below-token/tile settings.
-- **Token Trails:** Create short-lived water splashes and wake highlights from visible token trails moving through the rain wet-surface background.
+- **Top Down** — Switches Rain to the overhead presentation intended for top-down maps. This changes particle projection and movement, so set it before finalizing scale and direction.
+- **Splash** — Enables animated impact splashes where the rain reaches the scene surface.
+- **Splash Density** — Scales only the animated rain-splash population. Falling rain still uses the main Density control.
+- **Direction** — Sets the primary travel direction for rain streaks. Directional Spread can add variation around this angle.
+- **Background** — Makes the ground beneath the rain look wet.
+- **Token Trails** — Create short-lived water splashes and wake highlights from visible token trails moving through the rain wet-surface background.
 
 ## Setup notes
 
@@ -84,25 +84,28 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikirain_p",
     "type": "rain",
     "options": {
       "topDown": true,
       "splash": true,
-      "direction": 270,
       "speed": 0.2,
       "density": 0.4,
       "backgroundEnabled": false
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikirain_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

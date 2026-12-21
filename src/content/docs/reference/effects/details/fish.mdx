@@ -2,7 +2,7 @@
 title: "Fish"
 description: "Animated koi, betta, manta ray, and spirit variants with orbit, directional movement, glow, trails, and token avoidance."
 sidebar:
-  order: 17
+  order: 18
   badge:
     text: "FXMaster+"
     variant: caution
@@ -29,16 +29,17 @@ Animal effects add moving subjects to a Scene without creating tokens. Scale and
 | Effect kind | Particle effect |
 | Category | Animals |
 | Runtime type | `fish` |
-| Exposed parameters | 31 |
+| Exposed parameters | 33 |
 
 ## Important controls
 
-- **Fish Type:** Selects which fish families are allowed to appear, such as koi, betta, manta rays, or spirit variants.
-- **Animations:** Selects the animation variants that can be used for the chosen fish population.
-- **Directional Movement:** Makes fish travel in the configured Direction instead of relying only on the effect's default random movement.
-- **Token Avoidance:** Makes fish steer away from eligible tokens instead of moving directly through them.
-- **Glow:** Controls the direct glow added around each fish sprite.
-- **Trail:** Controls the length and visibility of the motion trail behind moving fish.
+- **Fish Type** — Selects which fish families are allowed to appear, such as koi, betta, manta rays, or spirit variants.
+- **Animations** — Selects the animation variants that can be used for the chosen fish population.
+- **Directional Movement** — Makes fish travel in the configured Direction instead of relying only on the effect's default random movement.
+- **Token Avoidance** — Makes fish steer away from eligible tokens instead of moving directly through them.
+- **Glow** — Controls the direct glow added around each fish sprite.
+- **Trail** — Controls the length and visibility of the motion trail behind moving fish.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -58,27 +59,27 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikifish_p",
     "type": "fish",
     "options": {
-      "belowTokens": false,
-      "tint": {
-        "value": "#FFFFFF",
-        "apply": false
-      },
       "orbit": false,
-      "directionalMovement": false,
-      "direction": 0
+      "directionalMovement": true,
+      "direction": 180,
+      "synchronizedDirection": true
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikifish_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

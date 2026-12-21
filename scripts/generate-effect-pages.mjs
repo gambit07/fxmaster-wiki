@@ -8,7 +8,8 @@ const reference = JSON.parse(fs.readFileSync(path.join(root, 'src/data/reference
 const outputDirectory = path.join(root, 'src/content/docs/reference/effects/details');
 fs.mkdirSync(outputDirectory, { recursive: true });
 
-const runtimeId = (effect) => effect.id === 'fog-filter' ? 'fog' : effect.id;
+const runtimeIds = new Map([['fog-filter', 'fog'], ['screenshake', 'screenShake']]);
+const runtimeId = (effect) => runtimeIds.get(effect.id) ?? effect.id;
 const tierLabel = (effect) => effect.package === 'plus' ? 'FXMaster+' : 'FXMaster';
 const kindLabel = (effect) => effect.kind === 'particle' ? 'Particle effect' : 'Filter effect';
 const duplicateLabels = new Set(reference.effects.map((effect) => effect.label).filter((label, index, labels) => labels.indexOf(label) !== index));
@@ -41,6 +42,18 @@ function groupContextFor(effect) {
 }
 
 const effectShowcases = {
+  lava: {
+    src: '/videos/lava.mp4',
+    description: 'Preview shows molten channels flowing between plates of dark crust.',
+  },
+  electricity: {
+    src: '/videos/electricity.mp4',
+    description: 'Preview shows a field of electrical currents and paths painted across a second map.',
+    mapCredits: [
+      { name: 'Zach Moeller', url: 'https://www.patreon.com/zachmoeller/home' },
+      { name: 'Cze & Peku', url: 'https://www.czepeku.com/' },
+    ],
+  },
   livingshadows: {
       "src": "/videos/living-shadows.mp4",
       "description": "Preview shows Living Shadows with glowing eyes and mouths",
@@ -195,7 +208,7 @@ const effectShowcases = {
   },
   wind: {
     src: '/videos/wind.mp4',
-    description: 'Preview shows Wind and Summer Leaves enabled together, with Wind in Manual Painting mode',
+    description: 'Preview shows Wind and Summer Leaves enabled together, with Wind Movement Painting enabled',
     mapName: "Cze & Peku",
     mapUrl: "https://www.czepeku.com/",
   },
@@ -215,12 +228,23 @@ function effectShowcaseMarkup(effect) {
     `title=${JSON.stringify(effect.label)}`,
     `description=${JSON.stringify(showcase.description)}`,
   ];
+  if (showcase.mapCredits) props.push(`mapCredits={${JSON.stringify(showcase.mapCredits)}}`);
   if (showcase.mapName) props.push(`mapName=${JSON.stringify(showcase.mapName)}`);
   if (showcase.mapUrl) props.push(`mapUrl=${JSON.stringify(showcase.mapUrl)}`);
   return `<EffectShowcase ${props.join(' ')} />\n\n`;
 }
 
 const specialNotes = {
+  lava: [
+    'For a still pool, set **Flow Speed** to 0. Leave **Turbulence** above 0 for rising bubbles.',
+    'For a channel, draw a narrow Region with a bend, enable **Follow Region Path** and paint any branches that should run against the calculated flow.',
+    'To keep exposed channels moving, adjust **Crust Coverage** and leave **Background** off.',
+  ],
+  electricity: [
+    'For a live wire, set **Line Movement Speed** to 0 before painting. Keep **Moving Pulses** on to send current along the fixed line.',
+    'To keep a path lit between pulses, enable **Persistent Current**. For a continuous beam without travelling pulses, turn **Moving Pulses** off.',
+    'To change an existing path, erase it and paint it again with the new settings.',
+  ],
   livingshadows: [
       "Below Tokens is enabled by default. Adjust the shared layer controls when the shadows should cover token artwork instead.",
       "Use Density, Visible Time (Seconds), Fade Time (Seconds), and Appearance Frequency for automatic shadows. Manual Placement replaces that cycle with persistent saved positions.",
@@ -233,7 +257,7 @@ const specialNotes = {
     'Top Down changes the viewpoint. Firework Size (grid units) and Launch Height (grid units) are also limited by the available Scene or Region area.',
     'A longer Period leaves more space between launches. In Dragon mode the pause follows the dragon sequence and its final burst.',
     'Increase Sparks per Shell, Shells per Volley, or Dragon Spark Detail gradually; higher values require more rendering work.',
-    'Fireworks uses its own Wind Drift and Wind Direction controls and does not expose a Sound FX toggle.',
+    'Raise Wind Drift above 0 to use Synchronized Direction. Fireworks has no Sound FX toggle.',
   ],
   bats: [
     'Orbit works well when bats should circle a cave chamber, tower, or other focal point. Directional Movement is better when they should cross a wider map.',
@@ -320,7 +344,6 @@ const specialNotes = {
     'Period controls the spacing between automatic events, while Duration controls each flash.',
     'Audio Aware can trigger from selected audio channels when the bass threshold is met.',
     'Keep Brightness conservative on already bright maps to avoid washing out large portions of the Scene.',
-    'Above Darkness presents the luminous flash contribution above Foundry scene darkness.',
   ],
   oldfilm: [
     'Balance Sepia, Noise Density, and Scratch Density instead of maximizing all three at once.',
@@ -341,7 +364,8 @@ const specialNotes = {
     'Audio Aware can turn the filter into a reactive thunder, impact, or music-bass effect.',
   ],
   underwater: [
-    'Speed controls movement while Scale controls the size of the distortion pattern.',
+    'Ripples stay aligned with the map during a pan. Zooming out keeps the ripple spacing consistent on screen.',
+    'Raise **Scale** for stronger refraction. Set **Speed** to 0 for a still distortion, or set **Scale** to 0 to remove it.',
     'Underwater can pair with [Bubbles](../bubbles/), [Fish](../fish/), or [Water](../water/), but several strong distortion filters in the same area can make the map difficult to read.',
   ],
   sakurablossoms: [
@@ -388,11 +412,10 @@ const specialNotes = {
   sunlight: [
     'Ray Direction and Ray Length establish the beam geometry, while Ray Intensity, Opacity, and Tint establish visibility.',
     'Parallel Rays works well for broad sunlight. Disabling it makes the rays converge toward a more localized source point.',
-    'Above Darkness presents the luminous ray contribution above Foundry scene darkness.',
   ],
   duststorm: [
     'Within an enabled Duststorm effect, the airborne dust and persistent sand **Background** can be toggled and configured separately. Disabling Duststorm disables both.',
-    'Direction Randomization controls variation around the base Direction; Time Between Direction Changes controls how often a new target is selected.',
+    'Random Direction Range sets the total arc around Direction. Max Turn per Change limits each turn. Time Between Direction Changes sets the interval in seconds.',
     'Streakiness and Opacity define the airborne filter, while the **Background** controls define persistent sand coverage.',
     'Use Token Trails and trail refill to make token movement visibly disturb the surface.',
   ],
@@ -409,35 +432,33 @@ const specialNotes = {
     'Lightning Mode selects the bolt presentation; Top Down controls become available for overhead strikes.',
     'Trigger Chance and Period control occurrence, while Line Width, Branchiness, Bolt Length, Jitter, Glow, and Brightness shape each bolt.',
     'Sync with Lightning Flash coordinates the bolt with the core [Lightning filter](../lightning/).',
-    'Above Darkness presents the luminous bolt contribution above Foundry scene darkness.',
   ],
   water: [
-    'Flow, Waves, Vortex, Turbulence, Caustics, and Refraction are independent systems.',
-    'Follow Region Path and Path Influence are useful for rivers or channels drawn as Regions.',
+    'Use Flowing Water or Waves to reveal Turbulence and Synchronized Direction. Vortex can run on its own.',
+    'For an uneven channel, paint the local current along each branch and check the arrows before saving.',
 
   ],
   wind: [
-    'Manual Painting opens the Wind painting tools. Brush Radius (Grid Spaces) controls the paint area, and the Painting actions add, erase, or clear the mask.',
-    'Direction Randomization and Time Between Direction Changes create evolving wind, while Sway, Turbulence, Gustiness, Streakiness, and Highlight shape its appearance.',
-    'Wind can drive Synchronized Direction on compatible particle and filter effects.',
+    'Set Highlight and Density above zero to see streaks. A direction source can still drive other effects without visible streaks.',
+    'For moving foliage without a visible sheen, paint the foliage, turn off Highlight-Only Distortion and lower Highlight to 0.',
   ],
   auroraborealis: [
     'Aurora Mode selects Side, Top Down, or Horizon presentation, each with its own placement controls.',
     'Built-in palettes provide coordinated colors. Custom Colors exposes five color slots and Mixed Colors.',
     'Aurora Count, Intensity, Speed, Ribbon Width, Waviness, and Softness define the ribbons themselves.',
-    'Above Darkness presents the luminous ribbon contribution above Foundry scene darkness.',
   ],
   fire: [
     'Scale and Flame Spread establish the flame field before Density and Speed are tuned.',
     'Inner Flame, Outer Flame, Core Flame, and Smoke Color can be adjusted independently for ordinary or stylized fire palettes.',
     'Glow, Smoke, Heat, and Heat Distortion are separate layers and should be raised incrementally.',
-    'Above Darkness presents the luminous flame contribution above Foundry scene darkness.',
   ],
 };
 
 const importantControlIds = {
+  lava: ['flowSpeed', 'followRegionPath', 'pathPaintActions', 'surgingFlow', 'bankBlend', 'backgroundEnabled', 'burnTokens'],
+  electricity: ['manualPlacement', 'brushRadius', 'speed', 'flicker', 'pulsesEnabled', 'pulseLength', 'persistentArc'],
   livingshadows: ["manualPlacement", "tendrils", "humanoids", "movement", "reach", "tendrilEyes", "humanoidMouth", "tokenInteraction"],
-  fireworks: ['fireworkMode', 'topDown', 'palette', 'frequency', 'burstRadius', 'dragonPatterns', 'dragonDirection', 'dragonTravel', 'dragonSpeed', 'aboveDarkness'],
+  fireworks: ['wind', 'synchronizedDirection', 'fireworkMode', 'topDown', 'palette', 'frequency', 'burstRadius', 'dragonPatterns', 'dragonDirection', 'dragonTravel', 'dragonSpeed'],
   bats: ['orbit', 'directionalMovement', 'dropShadow', 'shadowOnly', 'density'],
   birds: ['animations', 'orbit', 'directionalMovement', 'dropShadow', 'density'],
   crows: ['directionalMovement', 'lateralMovement', 'dropShadow', 'shadowOpacity', 'density'],
@@ -453,37 +474,119 @@ const importantControlIds = {
   rain: ['topDown', 'splash', 'splashDensity', 'direction', 'backgroundEnabled', 'backgroundInteractionEnabled'],
   hail: ['topDown', 'direction', 'synchronizedDirection', 'scale', 'density'],
   snow: ['topDown', 'direction', 'density', 'backgroundEnabled', 'backgroundTrailsEnabled'],
-  snowstorm: ['topDown', 'rotationStrength', 'direction', 'backgroundEnabled', 'backgroundSweepEnabled', 'backgroundTrailsEnabled'],
+  snowstorm: ['scale', 'backgroundSweepScale', 'topDown', 'rotationStrength', 'direction', 'backgroundEnabled', 'backgroundSweepEnabled', 'backgroundTrailsEnabled'],
   bloom: ['threshold', 'bloomScale', 'blur'],
   color: ['color', 'blendMode', 'saturation', 'contrast', 'brightness', 'gamma'],
   'fog-filter': ['dimensions', 'density', 'direction', 'synchronizedDirection', 'tokenTrailsEnabled'],
-  lightning: ['frequency', 'spark_duration', 'brightness', 'audioAware', 'aboveDarkness'],
+  lightning: ['frequency', 'spark_duration', 'brightness', 'audioAware'],
   oldfilm: ['sepia', 'noise', 'noiseSize', 'scratchDensity', 'scratch'],
   predator: ['tokenHeatSeek', 'tokenHeatSeekDispositions', 'thermalStrength', 'thermalContrast', 'edgeDefinition', 'scanlineStrength', 'speed'],
   screenshake: ['timed', 'strength', 'speed', 'smoothness', 'decay', 'edgeProtection', 'audioAware'],
   underwater: ['scale', 'speed'],
   sakurablossoms: ['directionalMovement', 'topDown', 'orbit', 'synchronizedDirection', 'backgroundEnabled', 'backgroundInteractionEnabled'],
   summerleaves: ['variants', 'spawnMode', 'turbulence', 'backgroundEnabled', 'backgroundInteractionEnabled'],
-  fireflies: ['orbit', 'directionalMovement', 'tokenAvoidance', 'tokenAvoidanceRadius', 'density'],
+  fireflies: ['glow', 'glowSize', 'flashRate', 'wander', 'orbitDirection', 'synchronizedDirection', 'tokenAvoidance'],
   fireparticles: ['spritesheets', 'manualPlacement', 'lightSource', 'glow', 'burnTokens'],
   fish: ['fishType', 'animations', 'directionalMovement', 'tokenAvoidance', 'glow', 'trail'],
   magiccrystals: ['rainbow', 'orbit', 'spin', 'glow', 'bloom'],
   ghosts: ['variants', 'manualPlacement', 'wobble', 'displacement', 'tokenAvoidance'],
   sandstorm: ['direction', 'synchronizedDirection', 'wobble', 'backgroundEnabled', 'backgroundMigrationEnabled', 'backgroundTrailsEnabled'],
   windwisps: ['direction', 'synchronizedDirection', 'windTurbulence', 'windGustiness', 'windDistortion'],
-  sunlight: ['parallel', 'angle', 'gain', 'lacunarity', 'beam_length', 'alpha', 'aboveDarkness'],
+  sunlight: ['parallel', 'angle', 'gain', 'lacunarity', 'beam_length', 'alpha'],
   duststorm: ['direction', 'directionRandomization', 'density', 'streakiness', 'backgroundEnabled', 'backgroundTrailsEnabled'],
   ice: ['strength', 'iceScale', 'frostStrength', 'waterStrength', 'reflectionStrength', 'reflectionFresnel'],
   glitch: ['sliceEnable', 'slices', 'offset', 'sliceJaggedness', 'glyphEnable', 'glyphIntensity'],
-  lightningbolts: ['mode', 'triggerChance', 'frequency', 'branches', 'syncFlash', 'audioAware', 'aboveDarkness'],
-  water: ['flow', 'followRegionPath', 'pathInfluence', 'flowStrength', 'waves', 'vortex', 'caustics', 'refraction'],
-  wind: ['manualPlacement', 'direction', 'directionRandomization', 'turbulence', 'gustiness', 'streakiness', 'sheenStrength'],
-  auroraborealis: ['mode', 'palette', 'auroraCount', 'intensity', 'ribbonWidth', 'waviness', 'softness', 'aboveDarkness'],
-  fire: ['dimensions', 'height', 'density', 'intensity', 'glow', 'smoke', 'distortion', 'aboveDarkness'],
-  neon: ['sourceColorMode', 'colorFamilies', 'mode', 'intensity', 'glow', 'outlineWidth', 'pulseEnabled', 'slideEnabled', 'flickerEnabled', 'aboveDarkness'],
+  lightningbolts: ['mode', 'triggerChance', 'frequency', 'branches', 'syncFlash', 'audioAware'],
+  water: ['flow', 'flowStrength', 'followRegionPath', 'pathInfluence', 'waves', 'vortex', 'synchronizedDirection', 'caustics', 'refraction', 'tokenTrailsEnabled', 'bobStationaryTokens'],
+  wind: ['manualPlacement', 'highlightOnlyDistortion', 'directionRandomizationRadius', 'direction', 'directionRandomization', 'turbulence', 'gustiness', 'streakiness', 'sheenStrength'],
+  auroraborealis: ['mode', 'palette', 'auroraCount', 'intensity', 'ribbonWidth', 'waviness', 'softness'],
+  fire: ['burnTokens', 'dimensions', 'height', 'density', 'intensity', 'glow', 'smoke', 'distortion'],
+  neon: ['sourceColorMode', 'colorFamilies', 'mode', 'intensity', 'glow', 'outlineWidth', 'pulseEnabled', 'slideEnabled', 'flickerEnabled'],
 };
 
 const effectOverviews = {
+  lava: `## Shape the current
+
+Start with **Flow Speed** above zero and point **Flow Direction** downstream. **Surging Flow** piles the current into heavy folds. Raise **Surge Strength** to make each fold more pronounced and use **Surge Spacing** to separate the fronts. For a slow pour, start with a low speed and wide spacing.
+
+### Follow a channel
+
+<ScreenshotPreview
+  id="lava-path"
+  title="Lava channel controls"
+  variant="tall"
+  images={[
+    {
+      src: '/images/screenshots/lava-path.webp',
+      alt: 'Region Lava controls showing Follow Region Path, the brush tools, Path Influence and Surging Flow.',
+      label: 'Lava channel controls',
+      caption: 'In this Region example Path Influence is at full strength. Paint sets the current and Surging Flow shapes the folds.',
+      width: 972,
+      height: 1262,
+    },
+  ]}
+/>
+
+1. Add **FXMaster: Filter Effects** to a Region and enable **Lava**.
+2. Set **Flow Speed** above zero to reveal the flow controls. Enable **Follow Region Path** and start with **Path Influence** at 1 so the current follows the banks.
+3. Under **Path Painting**, select **Paint** and drag downstream. Follow the arrows to check the direction. For a tributary, start in the branch and finish in the main current.
+4. Use **Erase** to return part of a channel to calculated flow or **Clear** to remove all corrections. Select **Update Region Behavior** to keep the edits. Closing the sheet discards unsubmitted strokes.
+
+**Bank Blend** adds a cooler, textured margin inside the Region. **Edge Fade %** controls the transition into the underlying artwork. Try Bank Blend first when the lava meets a stone embankment.
+
+### Molten surface and cooling
+
+**Crust Coverage** changes the proportion of dark plates on moving lava. **Crust Roughness** and **Fissure Width** shape their edges. Raise **Turbulence** above zero to expose **Bubbles**, then raise Bubbles to expose **Bubble Size**.
+
+Enable **Background** to turn the surface into stationary rock. **Full Coverage** starts solid. **Fill Over Time** uses **Cooling Time**. The default is 3 minutes (180 seconds in the API). Flowing lava cools from downstream back toward the source. With path following active, the front follows the channel. Still pools cool in patches.
+
+Cooling uses elapsed time and survives a Scene reload. Editing Cooling Time preserves the fraction already cooled. The crust stays in place for that activation. Turn Background off to show molten lava again.
+
+### Token contact
+
+**Burn Tokens** adds smoke and a hot glow while a token touches molten lava. Cooled areas stop renewing the burn. **Burn Duration** controls the remaining visual after contact ends. For Region effects, **Burn Trigger Radius** adjusts contact at the boundary.
+
+A restricting tile or a matching Scene suppression above the effect in [Manage Layers](../../../../regions/manage-layers/) can block contact. **Below Tokens** only changes drawing order. Burning is visual and deals no game damage.
+`,
+  electricity: `## Automatic grid or painted current
+
+With **Manual Painting** off, current travels through channels across the Scene or Region. **Channel Spacing (Grid Spaces)** sets their separation and **Density** controls how many are active. Raise **Flicker** for local changes in brightness. **Surface Response** becomes available when **Glow** is above zero.
+
+### Trace a wire or rune
+
+<ScreenshotPreview
+  id="electricity-path"
+  title="Painted Electricity"
+  variant="wide"
+  images={[
+    {
+      src: '/images/screenshots/electricity-path.webp',
+      alt: 'Manual Painting controls beside an electric arc drawn over a circular map.',
+      label: 'Painted Electricity',
+      caption: 'Manual Painting routes the current across the map. Preview maps by Zach Moeller and Cze & Peku.',
+      width: 1514,
+      height: 1128,
+    },
+  ]}
+/>
+
+1. Enable **Manual Painting**. Choose **Tint**, **Filament Width** and **Line Movement Speed** before drawing.
+2. Choose **Brush Radius (Grid Spaces)** to set the space in which the current can move. The bright core can be much narrower than the brush.
+3. Select **Paint** and drag along the wire. Right-click or press Escape to finish. Use **Erase** for part of a path or **Clear** for all paths in the current effect.
+4. For a Region, select **Update Region Behavior** to commit the change. Each path keeps the settings it had when drawn. Switching back to automatic mode keeps the paths available for later use.
+
+### Shape the discharge
+
+**Jagged Motion** varies the shape of a moving line. **Side Filaments**, **Contact Sparks**, and **Flicker** each have their own speed. The main line can stay fixed while these details move.
+
+With **Moving Pulses** on, tune **Pulse Travel Speed**, **Pulse Length** and **Pulse Count**. Use **Reverse Pulse Direction** to run back along the stroke. With **Randomize Pulses** on, **Minimum Pulses** sets the lower bound and **Pulse Count** sets the upper bound.
+`,
+  fireflies: `## Light and flight
+
+Start with **Glow** for brightness, **Glow Size** for the halo and **Flash Rate** for the rhythm of each insect. For scattered lights, leave **Orbit** and **Directional Movement** off and use **Wander** to set how freely the insects turn.
+
+For a circling swarm, choose **Orbit Direction** and **Orbit Distance**. For a stream of insects, turn Orbit off, enable **Directional Movement**, then choose a heading or turn on **Synchronized Direction**. **Directional Spread** adds variation around that heading.
+`,
   livingshadows: `## Automatic appearances
 
 With **Manual Placement** off, the effect generates shadows across the Scene or Region. **Tendrils** and **Humanoid Silhouettes** select the available types. With both enabled and **Appearance Frequency** above 0, each appearance has an equal chance of using either type rather than always placing both together.
@@ -578,11 +681,11 @@ Dragon mode forms a spark dragon, sends it through a flight pattern, and finishe
 
 Use **Firework Size (grid units)** for burst or dragon size and **Shell Size** for the launching shell trail. **Launch Height (grid units)** sets the launch distance. Choose **Top Down** for an overhead view. The available Scene or Region space can limit how large the effect appears.
 
-**Spark Trail Length**, **Gravity**, **Wind Drift**, and **Wind Direction** shape the loose sparks. Wind Drift is a Fireworks control, not a link to the Wind filter.
+**Wind Drift** sets how far sparks travel and also influences Dragon flight and its finale. Above zero, **Synchronized Direction** can take the heading from [Wind](../wind/) or [Duststorm](../duststorm/). Otherwise **Wind Direction** supplies the heading. **Spark Trail Length** and **Gravity** shape the loose sparks.
 
-### Above Darkness and Region events
+### Layer placement and Region events
 
-**Above Darkness** is enabled by default. It keeps the luminous fireworks visible over Scene darkness without creating Foundry light sources.
+When **Include Foundry Darkness/Fog in FX Stack** is enabled, move Fireworks above **Foundry Darkness/Fog** in [Manage Layers](../../../../regions/manage-layers/) for a bright display over fog. Keep it below the row to let the Scene’s lighting and fog affect the display. Fireworks do not create Foundry light sources.
 
 To start the display when a token enters an area, add Fireworks to a Region particle behavior and configure its **Events**. See [Token enter and exit events](../../../../regions/#events). Event activation controls the whole repeating display; it does not fire exactly one shell for each crossing.
 `,
@@ -596,7 +699,7 @@ This does not reveal hidden or occluded tokens. Effect masks, layer placement, a
 `,
   rain: `## Rain presentation
 
-Rain has separate normal and Top Down presentations. Choose **Top Down** before tuning movement because it changes how the rain, direction, and splash layer are rendered.
+In Top Down mode, Rain recenters with a half-second crossfade after a pan or zoom settles. Choose **Top Down** before tuning movement because it changes how the rain, direction, and splash layer are rendered.
 
 ### Airborne rain and splashes
 
@@ -632,11 +735,13 @@ Snowstorm is the denser and more directional snow effect. Within an enabled Snow
 
 ### Airborne storm
 
-Choose **Top Down** before tuning **Rotation Strength**, **Direction**, **Scale**, **Speed**, and **Density**. Rotation Strength has its largest visual effect in Top Down mode and should remain lower when the flakes need to follow a more consistent route.
+With **Top Down** off, choose a **Direction** or let an active Wind or Duststorm set the heading. With **Top Down** on, use **Rotation Strength** for a smoother swirl around the viewpoint. After a pan or zoom settles, the two moving snow fields crossfade for half a second as the view recenters. Start with **Scale** at 0.2 for small, distinct flakes.
 
 ### Background and sweeping snow
 
-**Background** adds accumulated snow with fill, opacity, variation, drift height, and drift size controls. **Sweeping Snow** adds a separate moving layer with its own opacity, scale, speed, and strength. The background is intentionally less opaque than [Snow](../snow/)’s maximum so more of the map remains visible through the storm.
+**Sweeping Snow** is on by default and works with **Background** off. Its sheets travel with the storm. Increase **Sweep Scale** for broad sheets and adjust **Sweep Opacity**, **Sweep Speed** and **Sweep Strength** independently of ground coverage.
+
+**Background** adds settled snow. Use **Background Fill** to choose immediate or gradual coverage, then tune **Background Opacity**, **Fill Variation**, **Drift Height** and **Drift Size (Grid Spaces)**.
 
 ### Token trails and refill
 
@@ -686,25 +791,54 @@ Leave Directional Movement, Top Down, and Orbit off for ambient drifting. Enable
 `,
   water: `## Major systems
 
-Water is built from several independent systems. They can be combined, but each can also be tuned or disabled without changing the others.
+Combine a current, waves and a vortex, or use Still Water Speed for a quiet surface. To add sound, enable **Sound FX** and choose a stream, river or waterfall from the [PSFX Ambience defaults](../../../../plus/soundfx/#psfx-ambience-defaults).
 
 ### Base surface
 
-**Water Tint**, **Opacity**, **Scale**, **Turbulence**, and **Still Water Speed** define the underlying surface before directional movement is added.
+Adjust **Water Tint**, **Opacity** and **Scale** for the base surface. **Still Water Speed** appears when Flowing Water, Waves and Vortex are all off. Enable Flowing Water or Waves to adjust **Turbulence**.
 
 ### Flow and Region paths
 
 Enable **Flowing Water** for a directional current. **Flow Speed**, **Flow Direction**, and **Flow Strength** control that movement. In a Region Water effect, **Follow Region Path** allows a river or channel drawn as a Region to bend the current, while **Path Influence** controls how strongly the Region path overrides the base direction. These two controls are not shown on Scene Water effects.
 
+**Path Painting** lets a tributary run in a different direction. Set **Brush Radius (Grid Spaces)** and drag **Paint** along the desired current. The arrows show the local heading. **Erase** returns a section to automatic flow. **Clear** removes the painted corrections. Choose **Update Region Behavior** to save them or close the sheet to discard them.
+
+### Token Trails
+
+Enable **Token Trails** for wakes, then adjust **Trail Width**, **Trail Strength** and **Settle Time (Seconds)**. Enable **Stationary Token Ripples** for occasional rings and a slight bob after the token stops.
+
+- **Scene Water** uses **Token Elevation Threshold** to limit wake generation above and below the Level surface. The default is 5 distance units. Use 0 for surface contact only, or clear the field for any elevation.
+- **Region Water** uses the Region’s boundaries. The token center must be inside the Region at the token’s elevation and on an included Level.
+
 ### Waves and vortex
 
-**Waves** adds a second directional layer with its own speed, direction, and strength. The wave direction can differ from the flow direction, which can work well for wind-driven surface movement over a current.
+**Waves** adds surface movement with its own speed, direction and strength. For waves crossing a current, leave **Synchronized Direction** off and set the two headings separately.
 
-**Vortex Water** adds circular movement. Vortex Center Size controls the affected center, while Vortex Speed, Vortex Strength, and Clockwise Rotation control the spin.
+Turn on **Flowing Water** or **Waves** to see **Synchronized Direction** just below the **Vortex** section. When enabled, both headings follow the active [Wind](../wind/) or [Duststorm](../duststorm/) source. Without a source, Water uses the configured headings.
+
+**Vortex** adds circular movement. Vortex Center Size controls the affected center, while Vortex Speed, Vortex Strength, and Clockwise Rotation control the spin.
 
 ### Caustics and refraction
 
-**Caustics** adds moving light patterns with separate strength and tint. **Refraction** controls how strongly the underlying Scene is displaced. Raise them separately because both can affect map, grid, and text readability.
+Raise **Caustics** above zero to widen the moving bands of light. The same box then shows **Caustic Strength** for brightness and **Caustics Tint** for color. Set **Caustics** to zero to hide the bands and collapse the group.
+
+<ScreenshotPreview
+  id="water-caustics"
+  title="Water direction and caustics"
+  variant="tall"
+  images={[
+    {
+      src: '/images/screenshots/water-caustics.webp',
+      alt: 'Flowing Water with Synchronized Direction below Vortex and Caustics expanded to show its strength and tint.',
+      label: 'Water controls',
+      caption: 'At 0.7, Caustics shows both controls. Refraction stays outside the box.',
+      width: 816,
+      height: 1820,
+    },
+  ]}
+/>
+
+**Refraction** displaces the underlying map independently. Lower it if labels or grid lines become hard to read.
 
 :::note[Water module settings]
 Some Water controls are hidden when their world-level feature is disabled. Enable the required group in [Water Module Settings](../../../../plus/water-module-settings/) before configuring it on an effect row.
@@ -712,23 +846,19 @@ Some Water controls are hidden when their world-level feature is disabled. Enabl
 `,
   wind: `## Procedural and painted Wind
 
-Wind can run across the complete Scene or Region, or it can be limited to a painted mask.
+[Wind](../../../../filters/wind-painting/) is included in core FXMaster. Its streaks, painted distortion and direction sharing work independently.
 
-### Procedural Wind
+### Highlights and turning
 
-Start with **Direction**, **Speed**, and **Density**. Then use **Scale** and **Opacity** to set the overall coverage. **Distortion**, **Turbulence**, **Sway Strength**, **Sway Frequency**, **Gustiness**, **Streakiness**, and **Highlight** shape the movement and visible detail.
+Set **Direction**, **Speed**, **Density** and **Highlight** for the moving streaks. With **Random Direction Range** at 0°, the heading stays fixed. A range of 90° allows 45° on either side. **Max Turn per Change** limits each turn to 45° by default. The default **Time Between Direction Changes** is 30 seconds.
 
-**Direction Randomization** adds variation around the base direction. **Direction Change Radius** sets the allowed range, and **Time Between Direction Changes** controls how often a new target is selected.
+### Wind Movement Painting
 
-### Manual Painting
-
-Enable **Manual Painting** to create a movement mask. **Brush Radius (Grid Spaces)** controls the painted area, while the **Painting** actions add to, erase, or clear the mask. This can work well for wind passing through a doorway, moving around a large obstruction, following a canyon, or remaining on one side of a Region.
-
-See [Wind Painting](../../../../plus/wind-painting/) for the complete painting workflow.
+Enable **Wind Movement Painting** and paint the parts of the map that should bend, such as flags or tree canopies. **Highlight-Only Distortion** limits that motion to passing highlights. Leave it off for continuous movement. The [painting guide](../../../../filters/wind-painting/) covers editing, saving and troubleshooting.
 
 ### Synchronized direction
 
-Wind can act as the direction source for compatible effects. Enable **Synchronized Direction** on a supported particle or filter to follow Wind’s direction changes while retaining its own speed, scale, density, and appearance.
+Enable **Synchronized Direction** on the receiving effect. Its motion follows Wind even outside the painted areas. See [Direction and Movement](../../../../concepts/direction-and-movement/) for source priority and API units.
 `,
   neon: `## Source color matching
 
@@ -746,7 +876,7 @@ Outline modes expose **Outline Definition**, **Outline Width**, **Outline Streng
 
 **Pulse** alternates between on and off states. **Slide** sweeps an active band across the effect area. Pulse and Slide are mutually exclusive, while **Flicker** can be combined with either one.
 
-**Above Darkness** presents Neon’s luminous contribution above Foundry scene darkness without changing its order relative to the other FXMaster rows.
+For a glow that stays bright over fog, enable **Include Foundry Darkness/Fog in FX Stack** and place Neon above **Foundry Darkness/Fog** in [Manage Layers](../../../../regions/manage-layers/). This moves the entire Neon effect, including its fill and outline.
 `,
   fire: `## Fire filter overview
 
@@ -759,6 +889,10 @@ Set **Scale** and **Flame Spread** first, then tune **Density**, **Speed**, **In
 ### Color layers
 
 Fire exposes separate **Inner Flame**, **Outer Flame**, **Core Flame**, and **Smoke Color** controls. This supports standard flame colors or stylized treatments such as green, blue, or spectral-looking fire without forcing one tint across the complete filter.
+
+### Burn Tokens
+
+Enable **Burn Tokens** for smoke and embers on tokens touching the active filter. A Scene filter can affect the entire Scene. Use a Region and **Burn Trigger Radius** for a localized fire. **Burn Duration** controls how long the visual lingers after contact. A restricting roof or Scene suppression above the effect can prevent the burn. The effect makes no changes to token statistics.
 
 ### Secondary layers
 
@@ -812,21 +946,25 @@ The shared ribbon controls are **Aurora Count**, **Intensity**, **Speed**, **Rib
 
 
 const exampleOverrides = {
+  lava: { flowSpeed: 0.2, direction: 270, surgingFlow: true, surgeStrength: 0.7, surgeSpacing: 0.55, crust: 0.5, bubbles: 0.35 },
+  electricity: { manualPlacement: false, span: 3, density: 0.55, flicker: 0.25, pulseSpeed: 0.4, pulseLength: 0.35 },
+  ghosts: { manualPlacement: false, orbit: true, orbitDirection: 'mixed', scale: 0.3, density: 0.15 },
+  fireflies: { glow: 0.65, glowSize: 0.45, wander: 0.4, flashRate: 0.35, density: 0.25 },
   livingshadows: {"manualPlacement": false, "tendrils": true, "humanoids": true, "scale": 0.45, "density": 0.45, "speed": 0.25, "humanoidEyes": {"value": "#ff421c", "apply": true}, "humanoidMouth": {"value": "#ff702b", "apply": true}, "mouthStyles": ["smile", "frown"]},
-  fireworks: { fireworkMode: 'dragon', dragonPatterns: ['circular', 'figure8'], dragonDuration: 15000, dragonTravel: 0.6, dragonSpeed: 0.5, aboveDarkness: true },
-  rain: { topDown: true, splash: true, direction: 270, speed: 0.2, density: 0.4, backgroundEnabled: false },
-  snow: { topDown: true, direction: 270, speed: 0.25, density: 0.4, backgroundEnabled: false },
-  snowstorm: { topDown: true, direction: 270, speed: 0.55, density: 0.45, backgroundEnabled: false },
-  autumnleaves: { topDown: true, direction: 225, synchronizedDirection: false, density: 0.35, backgroundEnabled: false },
-  summerleaves: { topDown: true, direction: 225, density: 0.35, backgroundEnabled: false },
-  'fog-filter': { color: '#b9c4c9', speed: 0.3, density: 0.45, direction: 180, tokenTrailsEnabled: false },
-  water: { tint: { apply: true, value: '#3276c4' }, flow: true, flowDirection: 180, flowStrength: 0.4, waves: true, caustics: true },
-  wind: { manualPlacement: false, direction: 180, speed: 0.4, density: 0.55, turbulence: 0.5, gustiness: 0.45 },
+  fireworks: { fireworkMode: 'dragon', wind: 0.12, synchronizedDirection: true, dragonPatterns: ['circular', 'figure8'], dragonDuration: 15000, dragonTravel: 0.6, dragonSpeed: 0.5 },
+  rain: { topDown: true, splash: true, speed: 0.2, density: 0.4, backgroundEnabled: false },
+  snow: { topDown: true, speed: 0.25, density: 0.4, backgroundEnabled: false },
+  snowstorm: { topDown: true, rotationStrength: 0.35, scale: 0.2, backgroundSweepEnabled: true, backgroundSweepScale: 0.9, backgroundEnabled: false },
+  autumnleaves: { topDown: false, directionalMovement: true, direction: 225, synchronizedDirection: false, density: 0.35, backgroundEnabled: false },
+  summerleaves: { topDown: true, density: 0.35, backgroundEnabled: false },
+  'fog-filter': { color: { apply: true, value: '#b9c4c9' }, synchronizedDirection: false, speed: 0.3, density: 0.45, direction: 180, tokenTrailsEnabled: false },
+  water: { tint: { apply: true, value: '#3276c4' }, flow: true, flowDirection: 180, flowStrength: 0.65, waves: false, caustics: 0.7 },
+  wind: { manualPlacement: false, direction: 180, speed: 0.4, density: 0.55, directionRandomization: 0.25, directionRandomizationRadius: 0.25, directionChangeTime: 30 },
   auroraborealis: { mode: 'side', palette: 'aurora', intensity: 0.65, speed: 0.35, auroraCount: 3 },
   fire: { dimensions: 0.49, height: 0.5, speed: 0.15, intensity: 0.55, turbulence: 0.5, glow: 1 },
   fireparticles: { manualPlacement: false, scale: 0.5, density: 0.35, alpha: 1, glow: 0.5 },
-  lightning: { color: { apply: false, value: '#ffffff' }, frequency: 0.5, spark_duration: 0.5, brightness: 1 },
-  lightningbolts: { mode: 'side', thickness: 0.5, branches: 0.5, brightness: 0.8, frequency: 0.5 },
+  lightning: { color: { apply: false, value: '#ffffff' }, frequency: 8000, spark_duration: 300, brightness: 1 },
+  lightningbolts: { mode: ['horizontal'], thickness: 2.2, branches: 1, brightness: 1.3, syncFlash: false, frequency: 8000 },
   predator: { thermalStrength: 0.8, thermalContrast: 0.6, edgeDefinition: 0.35, scanlineStrength: 0.8, noise: 0.15, speed: 0.3, lineWidth: 0.5 },
   neon: { mode: 'fillOutline', sourceColorMode: 'families', colorFamilies: ['cyan', 'magenta', 'purple'], threshold: 0.42, intensity: 0.5, glow: 0.45 },
   screenshake: { timed: true, strength: 0.25, duration: 1.2, speed: 0.5, smoothness: 0.5, decay: 0.5 },
@@ -836,6 +974,9 @@ const exampleOverrides = {
 
 function representativeOptions(effect) {
   if (exampleOverrides[effect.id]) return exampleOverrides[effect.id];
+  if (effect.group === 'creatures') {
+    return { orbit: false, directionalMovement: true, direction: 180, synchronizedDirection: true };
+  }
   const preferred = effect.kind === 'particle'
     ? ['belowTokens', 'tint', 'topDown', 'orbit', 'directionalMovement', 'direction', 'scale', 'speed', 'density', 'alpha']
     : ['belowTokens', 'color', 'tint', 'speed', 'direction', 'density', 'opacity', 'strength', 'scale', 'intensity'];
@@ -854,10 +995,11 @@ function importantControls(effect) {
   if (!ids?.length) throw new Error(`Missing important control list for ${effect.id}.`);
 
   const parameters = new Map(effect.parameters.map((parameter) => [parameter.id, parameter]));
-  return ids.map((id) => {
+  const controls = parameters.has('orbitDirection') && !ids.includes('orbitDirection') ? [...ids, 'orbitDirection'] : ids;
+  return controls.map((id) => {
     const parameter = parameters.get(id);
     if (!parameter) throw new Error(`Unknown important control ${effect.id}.${id}.`);
-    return `- **${parameter.label}:** ${parameter.description}`;
+    return `- **${parameter.label}** — ${parameter.description}`;
   }).join('\n');
 }
 
@@ -895,7 +1037,10 @@ function apiExample(effect) {
     type: runtimeId(effect),
     options,
   };
-  return `const created = await FXMASTER.api.effects.play({\n  ${kindPlural}: [${jsString(entry).replace(/\n/g, '\n  ')}],\n});\n\nawait FXMASTER.api.effects.${kindPlural}.stop(created.${kindPlural});`;
+  return {
+    play: `await FXMASTER.api.effects.play({\n  ${kindPlural}: [${jsString(entry).replace(/\n/g, '\n  ')}],\n});`,
+    stop: `await FXMASTER.api.effects.${kindPlural}.stop(["${identifier}"]);`,
+  };
 }
 
 for (const [index, effect] of reference.effects
@@ -911,6 +1056,7 @@ for (const [index, effect] of reference.effects
   ];
   const featureControls = importantControls(effect);
   const overview = effectOverviews[effect.id] ? `${effectOverviews[effect.id]}\n` : '';
+  const example = apiExample(effect);
   const showcase = effectShowcaseMarkup(effect);
   const showcaseImport = effectShowcases[effect.id]
     ? "import EffectShowcase from '../../../../../components/EffectShowcase.astro';\n"
@@ -925,7 +1071,7 @@ sidebar:
     variant: ${variant}
 ---
 import ParameterTable from '../../../../../components/ParameterTable.astro';
-${showcaseImport}
+${showcaseImport}${['lava', 'electricity', 'water'].includes(effect.id) ? "import ScreenshotPreview from '../../../../../components/ScreenshotPreview.astro';\n" : ''}
 <div class="fxm-kicker">${groupDisplayLabel(effect.group)} reference</div>
 <div class="fxm-badge-row">
   <a class="fxm-badge" data-tier="${effect.package}" href="${modulePackagePage(effect.package)}" target="_blank" rel="noopener noreferrer" title="Open ${modulePackageName(effect.package)} on Foundry VTT">${tierLabel(effect)}</a>
@@ -965,10 +1111,16 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable \`apiMacro_…_p\` or \`apiMacro_…_f\` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 \`\`\`js
-${apiExample(effect)}
+${example.play}
+\`\`\`
+
+Run this separately to remove the example by its ID.
+
+\`\`\`js
+${example.stop}
 \`\`\`
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

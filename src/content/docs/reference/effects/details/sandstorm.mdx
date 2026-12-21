@@ -2,7 +2,7 @@
 title: "Sandstorm"
 description: "Directional sand particles with top-down support, synchronized wind direction, wobble, and background buildup."
 sidebar:
-  order: 34
+  order: 36
   badge:
     text: "FXMaster+"
     variant: caution
@@ -29,16 +29,17 @@ Weather effects can cover a full Scene or be limited to Regions. Configure the p
 | Effect kind | Particle effect |
 | Category | Weather |
 | Runtime type | `sandstorm` |
-| Exposed parameters | 35 |
+| Exposed parameters | 36 |
 
 ## Important controls
 
-- **Direction:** Sets the primary travel direction for airborne sand particles. Directional Spread can add variation around this angle.
-- **Synchronized Direction:** Uses the active Wind or Duststorm direction for Sandstorm. When the source direction changes, this effect follows it.
-- **Wobble:** Controls how strongly the airborne sand field warps from side to side while moving.
-- **Background:** Render a persistent settled-sand surface behind the sandstorm. The surface follows the effect's stack placement, scene or Region mask, Levels selection, and below-token/tile settings.
-- **Dune Migration:** Slowly moves and reshapes settled dunes after the surface reaches full coverage. The synchronized motion continues across clients and canvas reloads.
-- **Token Trails:** Let visible tokens press darker, lower trails into accumulated sand as they move.
+- **Direction** — Sets the primary travel direction for airborne sand particles. Directional Spread can add variation around this angle.
+- **Synchronized Direction** — Lets Sandstorm follow Wind or Duststorm. A source in the same Region takes priority. With no active source, the effect keeps its own heading.
+- **Wobble** — Controls how strongly the airborne sand field warps from side to side while moving.
+- **Background** — Adds settled sand beneath the storm.
+- **Dune Migration** — Slowly moves and reshapes settled dunes after the surface reaches full coverage. The synchronized motion continues across clients and canvas reloads.
+- **Token Trails** — Let visible tokens press darker, lower trails into accumulated sand as they move.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -63,10 +64,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikisandstorm_p",
     "type": "sandstorm",
@@ -77,13 +78,17 @@ const created = await FXMASTER.api.effects.play({
         "apply": false
       },
       "orbit": false,
-      "scale": 0.8,
-      "speed": 0.11
+      "direction": 0,
+      "scale": 0.8
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikisandstorm_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

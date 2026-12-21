@@ -2,7 +2,7 @@
 title: "Screen Shake"
 description: "Timed or continuous camera shake with strength, speed, smoothness, decay, edge protection, and audio-aware controls."
 sidebar:
-  order: 35
+  order: 37
   badge:
     text: "FXMaster"
     variant: tip
@@ -14,7 +14,7 @@ import EffectShowcase from '../../../../../components/EffectShowcase.astro';
 <div class="fxm-badge-row">
   <a class="fxm-badge" data-tier="core" href="https://foundryvtt.com/packages/fxmaster/" target="_blank" rel="noopener noreferrer" title="Open Gambit's FXMaster on Foundry VTT">FXMaster</a>
   <span class="fxm-badge" data-kind="filter">Filter effect</span>
-  <span class="fxm-badge">API type: screenshake</span>
+  <span class="fxm-badge">API type: screenShake</span>
 </div>
 
 <EffectShowcase src="/videos/screen-shake.mp4" title="Screen Shake" description="Preview shows Screen Shake with Timed mode disabled" mapName="Cze & Peku" mapUrl="https://www.czepeku.com/" />
@@ -28,18 +28,18 @@ Visual filters change the rendered Scene. Check map, token, and text visibility 
 | Package | FXMaster |
 | Effect kind | Filter effect |
 | Category | Visual |
-| Runtime type | `screenshake` |
+| Runtime type | `screenShake` |
 | Exposed parameters | 21 |
 
 ## Important controls
 
-- **Timed:** When enabled, the scene effect turns itself off after Duration. Disable for a continuous shake, or enable Audio Aware for audio-triggered bursts.
-- **Strength:** Maximum shake displacement. 0 = no movement; 1 = strongest shake.
-- **Shake Speed:** Controls how quickly the shake changes direction. Higher values feel like rapid vibration; lower values feel like a heavier rolling impact.
-- **Smoothness:** Smooths the shake path. Higher = softer camera drift; lower = harsher impact jitter.
-- **Decay:** How strongly a timed shake fades toward zero over its duration.
-- **Edge Protection:** Slightly overscans the composited image while shaking to reduce exposed edges.
-- **Audio Aware:** Allows bass-heavy audio peaks to trigger Screen Shake. Use Audio Channels to choose what it listens to and Audio Bass Threshold to control sensitivity.
+- **Timed** — When enabled, the scene effect turns itself off after Duration. Disable for a continuous shake, or enable Audio Aware for audio-triggered bursts.
+- **Strength** — Maximum shake displacement. 0 = no movement; 1 = strongest shake.
+- **Shake Speed** — Controls how quickly the shake changes direction. Higher values feel like rapid vibration; lower values feel like a heavier rolling impact.
+- **Smoothness** — Smooths the shake path. Higher = softer camera drift; lower = harsher impact jitter.
+- **Decay** — How strongly a timed shake fades toward zero over its duration.
+- **Edge Protection** — Zooms in slightly during a shake to hide exposed edges.
+- **Audio Aware** — Allows bass-heavy audio peaks to trigger Screen Shake. Use Audio Channels to choose what it listens to and Audio Bass Threshold to control sensitivity.
 
 ## Setup notes
 
@@ -59,13 +59,13 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikiscreenshake_f",
-    "type": "screenshake",
+    "type": "screenShake",
     "options": {
       "timed": true,
       "strength": 0.25,
@@ -76,8 +76,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikiscreenshake_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

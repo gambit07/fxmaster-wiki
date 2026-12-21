@@ -1,0 +1,132 @@
+---
+title: "Lava"
+description: "Lava creates a moving molten surface. Guide the current through a Region, fold it into thick surges, or let it cool into solid rock."
+sidebar:
+  order: 25
+  badge:
+    text: "FXMaster+"
+    variant: caution
+---
+import ParameterTable from '../../../../../components/ParameterTable.astro';
+import EffectShowcase from '../../../../../components/EffectShowcase.astro';
+import ScreenshotPreview from '../../../../../components/ScreenshotPreview.astro';
+
+<div class="fxm-kicker">Environmental reference</div>
+<div class="fxm-badge-row">
+  <a class="fxm-badge" data-tier="plus" href="https://foundryvtt.com/packages/fxmaster-plus" target="_blank" rel="noopener noreferrer" title="Open Gambit's FXMaster+ on Foundry VTT">FXMaster+</a>
+  <span class="fxm-badge" data-kind="filter">Filter effect</span>
+  <span class="fxm-badge">API type: lava</span>
+</div>
+
+<EffectShowcase src="/videos/lava.mp4" title="Lava" description="Preview shows molten channels flowing between plates of dark crust." />
+
+Lava creates a moving molten surface. Guide the current through a Region, fold it into thick surges, or let it cool into solid rock.
+
+Environmental filters change the Scene surface or atmosphere. They can cover the full Scene, be limited to Regions, and be moved within the effect stack.
+
+| Reference | Value |
+|---|---|
+| Package | FXMaster+ |
+| Effect kind | Filter effect |
+| Category | Environmental |
+| Runtime type | `lava` |
+| Exposed parameters | 42 |
+
+## Shape the current
+
+Start with **Flow Speed** above zero and point **Flow Direction** downstream. **Surging Flow** piles the current into heavy folds. Raise **Surge Strength** to make each fold more pronounced and use **Surge Spacing** to separate the fronts. For a slow pour, start with a low speed and wide spacing.
+
+### Follow a channel
+
+<ScreenshotPreview
+  id="lava-path"
+  title="Lava channel controls"
+  variant="tall"
+  images={[
+    {
+      src: '/images/screenshots/lava-path.webp',
+      alt: 'Region Lava controls showing Follow Region Path, the brush tools, Path Influence and Surging Flow.',
+      label: 'Lava channel controls',
+      caption: 'In this Region example Path Influence is at full strength. Paint sets the current and Surging Flow shapes the folds.',
+      width: 972,
+      height: 1262,
+    },
+  ]}
+/>
+
+1. Add **FXMaster: Filter Effects** to a Region and enable **Lava**.
+2. Set **Flow Speed** above zero to reveal the flow controls. Enable **Follow Region Path** and start with **Path Influence** at 1 so the current follows the banks.
+3. Under **Path Painting**, select **Paint** and drag downstream. Follow the arrows to check the direction. For a tributary, start in the branch and finish in the main current.
+4. Use **Erase** to return part of a channel to calculated flow or **Clear** to remove all corrections. Select **Update Region Behavior** to keep the edits. Closing the sheet discards unsubmitted strokes.
+
+**Bank Blend** adds a cooler, textured margin inside the Region. **Edge Fade %** controls the transition into the underlying artwork. Try Bank Blend first when the lava meets a stone embankment.
+
+### Molten surface and cooling
+
+**Crust Coverage** changes the proportion of dark plates on moving lava. **Crust Roughness** and **Fissure Width** shape their edges. Raise **Turbulence** above zero to expose **Bubbles**, then raise Bubbles to expose **Bubble Size**.
+
+Enable **Background** to turn the surface into stationary rock. **Full Coverage** starts solid. **Fill Over Time** uses **Cooling Time**. The default is 3 minutes (180 seconds in the API). Flowing lava cools from downstream back toward the source. With path following active, the front follows the channel. Still pools cool in patches.
+
+Cooling uses elapsed time and survives a Scene reload. Editing Cooling Time preserves the fraction already cooled. The crust stays in place for that activation. Turn Background off to show molten lava again.
+
+### Token contact
+
+**Burn Tokens** adds smoke and a hot glow while a token touches molten lava. Cooled areas stop renewing the burn. **Burn Duration** controls the remaining visual after contact ends. For Region effects, **Burn Trigger Radius** adjusts contact at the boundary.
+
+A restricting tile or a matching Scene suppression above the effect in [Manage Layers](../../../../regions/manage-layers/) can block contact. **Below Tokens** only changes drawing order. Burning is visual and deals no game damage.
+
+## Important controls
+
+- **Flow Speed** — Sets the current speed. Zero creates a pool.
+- **Follow Region Path** — Steers the flow around bends, holes, and branches. Reverse Flow Direction to reverse the current.
+- **Path Painting** — Paint in the direction of travel. Erase restores the calculated current locally. Clear removes the painted corrections.
+- **Surging Flow** — Piles flowing lava into overlapping folds.
+- **Bank Blend** — Blends cooled crust into the terrain along region edges.
+- **Background** — Cools the lava into stationary rock. Select Full Coverage for an already solid surface or Fill Over Time for gradual cooling.
+- **Burn Tokens** — Adds a temporary smoky burn to tokens touching molten lava. Cooled areas stop refreshing the burn.
+
+## Setup notes
+
+- For a still pool, set **Flow Speed** to 0. Leave **Turbulence** above 0 for rising bubbles.
+- For a channel, draw a narrow Region with a bend, enable **Follow Region Path** and paint any branches that should run against the calculated flow.
+- To keep exposed channels moving, adjust **Crust Coverage** and leave **Background** off.
+
+## Bundled preset usage
+
+No bundled preset currently uses this effect directly. Add it through <span class="fxm-control-label" data-control="filters">Filter Effects</span> or the Direct Effect API.
+
+## Parameters
+
+The table combines the settings available for this effect in Scene and Region contexts. Scene-only and Region-only badges identify controls limited to one context. Hover or focus an info button to see what the parameter changes on the canvas. Select it to keep the card open. Each card also includes the default, range or choices, context, availability, API key, and control type.
+
+<ParameterTable effectId="lava" />
+
+## Direct-effect API example
+
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
+
+```js
+await FXMASTER.api.effects.play({
+  filters: [{
+    "id": "apiMacro_wikilava_f",
+    "type": "lava",
+    "options": {
+      "flowSpeed": 0.2,
+      "direction": 270,
+      "surgingFlow": true,
+      "surgeStrength": 0.7,
+      "surgeSpacing": 0.55,
+      "crust": 0.5,
+      "bubbles": 0.35
+    }
+  }],
+});
+```
+
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikilava_f"]);
+```
+
+For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

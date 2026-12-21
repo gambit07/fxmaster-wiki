@@ -29,15 +29,16 @@ Animal effects add moving subjects to a Scene without creating tokens. Scale and
 | Effect kind | Particle effect |
 | Category | Animals |
 | Runtime type | `eagles` |
-| Exposed parameters | 28 |
+| Exposed parameters | 30 |
 
 ## Important controls
 
-- **Animations:** Selects which animation variants are allowed to appear for eagles.
-- **Scale:** Changes the rendered size of eagles. It does not change how many particles are present.
-- **Orbit:** Makes eagles circulate around the effect area instead of only crossing the canvas in a straight or drifting path.
-- **Directional Movement:** Makes eagles travel in the configured Direction instead of relying only on the effect's default random movement.
-- **Shadow:** Adds a separate projected shadow beneath eagles to give the effect more depth against the map.
+- **Animations** — Selects which animation variants are allowed to appear for eagles.
+- **Scale** — Changes the rendered size of eagles. It does not change how many particles are present.
+- **Orbit** — Makes eagles circulate around the effect area instead of only crossing the canvas in a straight or drifting path.
+- **Directional Movement** — Makes eagles travel in the configured Direction instead of relying only on the effect's default random movement.
+- **Shadow** — Adds a separate projected shadow beneath eagles to give the effect more depth against the map.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -56,27 +57,27 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikieagles_p",
     "type": "eagles",
     "options": {
-      "belowTokens": false,
-      "tint": {
-        "value": "#FFFFFF",
-        "apply": false
-      },
       "orbit": false,
-      "directionalMovement": false,
-      "scale": 0.27
+      "directionalMovement": true,
+      "direction": 180,
+      "synchronizedDirection": true
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikieagles_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

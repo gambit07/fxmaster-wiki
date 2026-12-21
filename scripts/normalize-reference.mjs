@@ -44,7 +44,6 @@ const labels = {
   soundFxManualSoundIds: 'Sound FX Sounds',
   tokenAvoidanceDispositions: 'Token Dispositions',
   fadePercent: 'Edge Fade %',
-  aboveDarkness: 'Above Darkness',
 };
 
 const tooltips = {
@@ -57,7 +56,6 @@ const tooltips = {
   soundFxManualSoundIds: 'Choose which sounds are eligible when a matching manual SoundFX rule supplies multiple sounds.',
   tokenAvoidanceDispositions: 'Choose which token dispositions this effect should avoid.',
   fadePercent: 'Softens the edge of this filter inside a Region. A value of 0 creates a hard edge; higher values create a wider transition.',
-  aboveDarkness: "Presents the filter's luminous contribution above scene darkness.",
 };
 
 const manualSoundAvailabilityDetail = 'the matching enabled SoundFX rule uses Multi-Sound Mode = Manual with at least two configured sounds';
@@ -297,6 +295,8 @@ function patchExpressionValues(effect, parameter, alreadyNormalized) {
     parameter.tooltip = 'Controls for placing, deleting, or clearing manually placed flames on the current Scene.';
   }
 
+  if (effect.id === 'water' && parameter.id === 'tokenTrailElevationThreshold') parameter.sceneOnly = true;
+
   if (effect.id === 'water' && ['followRegionPath', 'pathInfluence'].includes(parameter.id)) {
     parameter.regionOnly = true;
     parameter.availabilityDetail = 'the Follow Region Path feature is enabled in Water Module Settings';
@@ -509,7 +509,8 @@ const data = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
 const alreadyNormalized = Number(data.referenceFormat) >= 2;
 for (const effect of data.effects) {
   if (effect.kind === 'particle' && particleManagementGroups[effect.id]) effect.group = particleManagementGroups[effect.id];
-  effect.parameters = normalizeParameters(effect, alreadyNormalized);
+  /** Format 4 preserves the public controls and their order from the module registration hooks. */
+  if (data.referenceFormat < 4 || !data.referenceFormat) effect.parameters = normalizeParameters(effect, alreadyNormalized);
   effect.parameterCount = effect.parameters.length;
   delete effect.className;
   delete effect.source;
@@ -534,7 +535,9 @@ for (const base of data.customParticleBases ?? []) {
     parameter.description = getParameterDescription(base, parameter);
   }
 }
-data.referenceFormat = 3;
-data.normalizedAt = new Date().toISOString();
+if (!data.referenceFormat || data.referenceFormat < 4) {
+  data.referenceFormat = 3;
+  data.normalizedAt = new Date().toISOString();
+}
 fs.writeFileSync(inputPath, `${JSON.stringify(data, null, 2)}\n`);
 console.log(`Normalized ${data.effects.length} effects and ${(data.customParticleBases ?? []).length} custom particle bases in ${inputPath}`);

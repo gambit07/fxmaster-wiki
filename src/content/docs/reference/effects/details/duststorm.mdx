@@ -33,17 +33,17 @@ Environmental filters change the Scene surface or atmosphere. They can cover the
 
 ## Important controls
 
-- **Direction:** Sets the base travel direction of the dust filter.
-- **Direction Randomization:** Randomly shifts the effect direction over time. At 1, the direction can randomize anywhere around the full compass.
-- **Density:** Controls how much airborne dust is visible across the canvas.
-- **Streakiness:** Controls how strongly the dust resolves into long directional streaks instead of a softer haze.
-- **Background:** Render a persistent settled-sand surface behind the sandstorm. The surface follows the effect's stack placement, scene or Region mask, Levels selection, and below-token/tile settings.
-- **Token Trails:** Let visible tokens press darker, lower trails into accumulated sand as they move.
+- **Direction** — Sets the base travel direction of the dust filter.
+- **Random Direction Range** — Sets the total arc around Direction. A 90° range allows 45° to either side. Use 360° for a full circle or 0° to keep a fixed heading. The API uses a fraction of 360°.
+- **Density** — Controls how much airborne dust is visible across the canvas.
+- **Streakiness** — Controls how strongly the dust resolves into long directional streaks instead of a softer haze.
+- **Background** — Adds settled sand beneath the storm.
+- **Token Trails** — Let visible tokens press darker, lower trails into accumulated sand as they move.
 
 ## Setup notes
 
 - Within an enabled Duststorm effect, the airborne dust and persistent sand **Background** can be toggled and configured separately. Disabling Duststorm disables both.
-- Direction Randomization controls variation around the base Direction; Time Between Direction Changes controls how often a new target is selected.
+- Random Direction Range sets the total arc around Direction. Max Turn per Change limits each turn. Time Between Direction Changes sets the interval in seconds.
 - Streakiness and Opacity define the airborne filter, while the **Background** controls define persistent sand coverage.
 - Use Token Trails and trail refill to make token movement visibly disturb the surface.
 
@@ -66,10 +66,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikiduststorm_f",
     "type": "duststorm",
@@ -85,8 +85,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikiduststorm_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

@@ -2,7 +2,7 @@
 title: "Snow"
 description: "Falling snow with configurable movement and persistent snow-cover background support."
 sidebar:
-  order: 36
+  order: 38
   badge:
     text: "FXMaster"
     variant: tip
@@ -46,11 +46,11 @@ Choose **Top Down** before adjusting **Direction**, **Scale**, **Speed**, and **
 
 ## Important controls
 
-- **Top Down:** Switches Snow to the overhead presentation intended for top-down maps. This changes particle projection and movement, so set it before finalizing scale and direction.
-- **Direction:** Sets the primary travel direction for snowflakes. Directional Spread can add variation around this angle.
-- **Density:** Changes how many snowflakes are visible or spawned at once. It does not change their size.
-- **Background:** Render a persistent settled-snow surface behind this effect. The surface follows the effect's stack placement, scene or Region mask, Levels selection, and below-token/tile settings.
-- **Token Trails:** Create visible background trails as tokens move through the surface. By default trails remain for the current canvas session; Refill Trails Over Time can gradually restore the background.
+- **Top Down** — Switches Snow to the overhead presentation intended for top-down maps. This changes particle projection and movement, so set it before finalizing scale and direction.
+- **Direction** — Sets the primary travel direction for snowflakes. Directional Spread can add variation around this angle.
+- **Density** — Changes how many snowflakes are visible or spawned at once. It does not change their size.
+- **Background** — Adds settled snow beneath the falling flakes.
+- **Token Trails** — Create visible background trails as tokens move through the surface. By default trails remain for the current canvas session; Refill Trails Over Time can gradually restore the background.
 
 ## Setup notes
 
@@ -72,24 +72,27 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikisnow_p",
     "type": "snow",
     "options": {
       "topDown": true,
-      "direction": 270,
       "speed": 0.25,
       "density": 0.4,
       "backgroundEnabled": false
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikisnow_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

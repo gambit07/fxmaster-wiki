@@ -2,7 +2,7 @@
 title: "Living Shadows"
 description: "Animated tendrils and humanoid shadows with glowing eyes and mouths, automatic appearances, manual placement, and token-directed reaching."
 sidebar:
-  order: 26
+  order: 28
   badge:
     text: "FXMaster+"
     variant: caution
@@ -98,14 +98,14 @@ For a local patch of shadows, enable it through **FXMaster: Filter Effects** on 
 
 ## Important controls
 
-- **Manual Placement:** Uses saved map positions instead of automatic appearances. Each new placement captures its size, facing, type, styles, tint, opacity, motion, glow, and token-interaction settings. Later changes to these controls affect new placements, not existing ones.
-- **Tendrils:** Allows tendril clusters to appear automatically. In Manual Placement, it also shows or hides saved tendril placements and controls whether new placements can be tendrils. Hiding the type does not delete its placements.
-- **Humanoid Silhouettes:** Allows humanoid silhouettes to appear automatically. In Manual Placement, it also shows or hides saved humanoids and controls whether new placements can be humanoids. Hiding the type does not delete its placements.
-- **Movement:** Adjusts the amount of local stepping, limb movement, and tendril flexing around each shadow anchor. Larger values make the motion more pronounced. Reaching toward tokens has separate Reach Frequency and Reach Strength controls.
-- **Shadow Reach:** Adjusts tendril length and the elongation of humanoid silhouettes. It affects the shape and extent of a shadow; Interaction Radius separately determines how far away an eligible token can be.
-- **Glowing Tendril Eyes:** Adds glowing eyes along the tendrils and branches. Enable Apply to show the eyes and choose their color. Tendril Eyes Frequency, Duration, and Intensity control their appearances separately from humanoid facial features.
-- **Glowing Mouth:** Adds an animated glowing smile or frown to humanoid shadows. Enable Apply to show it and choose its color. When humanoid eyes are enabled as well, both facial features use the mouth timing controls.
-- **Token Interaction:** Allows shadows to reach toward nearby visible tokens in the effect area. Automatic humanoids can turn toward a target; manually placed humanoids keep their facing. The effect does not move tokens or change their documents.
+- **Manual Placement** — Uses saved map positions instead of automatic appearances. Each new placement captures its size, facing, type, styles, tint, opacity, motion, glow, and token-interaction settings. Later changes to these controls affect new placements, not existing ones.
+- **Tendrils** — Allows tendril clusters to appear automatically. In Manual Placement, it also shows or hides saved tendril placements and controls whether new placements can be tendrils. Hiding the type does not delete its placements.
+- **Humanoid Silhouettes** — Allows humanoid silhouettes to appear automatically. In Manual Placement, it also shows or hides saved humanoids and controls whether new placements can be humanoids. Hiding the type does not delete its placements.
+- **Movement** — Adjusts the amount of local stepping, limb movement, and tendril flexing around each shadow anchor. Larger values make the motion more pronounced. Reaching toward tokens has separate Reach Frequency and Reach Strength controls.
+- **Shadow Reach** — Adjusts tendril length and the elongation of humanoid silhouettes. It affects the shape and extent of a shadow; Interaction Radius separately determines how far away an eligible token can be.
+- **Glowing Tendril Eyes** — Adds glowing eyes along the tendrils and branches. Enable Apply to show the eyes and choose their color. Tendril Eyes Frequency, Duration, and Intensity control their appearances separately from humanoid facial features.
+- **Glowing Mouth** — Adds an animated glowing smile or frown to humanoid shadows. Enable Apply to show it and choose its color. When humanoid eyes are enabled as well, both facial features use the mouth timing controls.
+- **Token Interaction** — Allows shadows to reach toward nearby visible tokens in the effect area. Automatic humanoids can turn toward a target; manually placed humanoids keep their facing. The effect does not move tokens or change their documents.
 
 ## Setup notes
 
@@ -127,10 +127,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikilivingshadows_f",
     "type": "livingshadows",
@@ -156,8 +156,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikilivingshadows_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

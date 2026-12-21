@@ -2,7 +2,7 @@
 title: "Fog"
 description: "Shader-based fog with configurable color, scale, speed, density, and directional movement."
 sidebar:
-  order: 19
+  order: 20
   badge:
     text: "FXMaster · Filter"
     variant: tip
@@ -30,11 +30,11 @@ Environmental filters change the Scene surface or atmosphere. They can cover the
 
 ## Important controls
 
-- **Scale:** Changes the size of the fog pattern. Lower values create smaller, tighter detail; higher values create broader fog banks.
-- **Opacity:** Changes how opaque the continuous fog layer appears. Higher values hide more of the underlying map.
-- **Direction:** Sets the direction the fog layer travels across the canvas.
-- **Synchronized Direction:** Uses the active Wind or Duststorm direction for Fog. When the source direction changes, this effect follows it.
-- **Token Trails:** Moving visible tokens temporarily lower fog opacity along their path. The cleared area fades smoothly back to normal fog opacity.
+- **Scale** — Changes the size of the fog pattern. Lower values create smaller, tighter detail; higher values create broader fog banks.
+- **Opacity** — Changes how opaque the continuous fog layer appears. Higher values hide more of the underlying map.
+- **Direction** — Sets the direction the fog layer travels across the canvas.
+- **Synchronized Direction** — Lets Fog follow Wind or Duststorm. A source in the same Region takes priority. With no active source, the effect keeps its own heading.
+- **Token Trails** — Moving visible tokens briefly thin the fog along their path.
 
 ## Setup notes
 
@@ -61,15 +61,19 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikifogfilter_f",
     "type": "fog",
     "options": {
-      "color": "#b9c4c9",
+      "color": {
+        "apply": true,
+        "value": "#b9c4c9"
+      },
+      "synchronizedDirection": false,
       "speed": 0.3,
       "density": 0.45,
       "direction": 180,
@@ -77,8 +81,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikifogfilter_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

@@ -2,7 +2,7 @@
 title: "Ice"
 description: "Frosted ice overlay with depth, veins, sheen, and highlight controls."
 sidebar:
-  order: 23
+  order: 24
   badge:
     text: "FXMaster+"
     variant: caution
@@ -33,12 +33,12 @@ Environmental filters change the Scene surface or atmosphere. They can cover the
 
 ## Important controls
 
-- **Opacity:** Controls the overall opacity of the ice treatment. Lower values preserve more of the original map.
-- **Scale:** Changes the size of the ice, frost, and vein pattern. Higher values create broader frozen features.
-- **Frost Strength:** Controls how much cloudy frost appears over the ice.
-- **Water Strength:** Controls how visible the moving water layer is beneath the ice.
-- **Reflection Strength:** Controls how strongly the scene is reflected in the ice.
-- **Reflection Fresnel:** Controls how strongly the reflection increases toward glancing viewing angles and surface edges.
+- **Opacity** — Controls the overall opacity of the ice treatment. Lower values preserve more of the original map.
+- **Scale** — Changes the size of the ice, frost, and vein pattern. Higher values create broader frozen features.
+- **Frost Strength** — Controls how much cloudy frost appears over the ice.
+- **Water Strength** — Controls how visible the moving water layer is beneath the ice.
+- **Reflection Strength** — Controls how strongly the scene is reflected in the ice.
+- **Reflection Fresnel** — Controls how strongly the reflection increases toward glancing viewing angles and surface edges.
 
 ## Setup notes
 
@@ -60,10 +60,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikiice_f",
     "type": "ice",
@@ -73,8 +73,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikiice_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

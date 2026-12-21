@@ -1,0 +1,121 @@
+---
+title: "Electricity"
+description: "Electricity sends pulses along a grid or along paths painted on the map. Each painted path keeps its own color, movement, and pulse settings."
+sidebar:
+  order: 12
+  badge:
+    text: "FXMaster+"
+    variant: caution
+---
+import ParameterTable from '../../../../../components/ParameterTable.astro';
+import EffectShowcase from '../../../../../components/EffectShowcase.astro';
+import ScreenshotPreview from '../../../../../components/ScreenshotPreview.astro';
+
+<div class="fxm-kicker">Environmental reference</div>
+<div class="fxm-badge-row">
+  <a class="fxm-badge" data-tier="plus" href="https://foundryvtt.com/packages/fxmaster-plus" target="_blank" rel="noopener noreferrer" title="Open Gambit's FXMaster+ on Foundry VTT">FXMaster+</a>
+  <span class="fxm-badge" data-kind="filter">Filter effect</span>
+  <span class="fxm-badge">API type: electricity</span>
+</div>
+
+<EffectShowcase src="/videos/electricity.mp4" title="Electricity" description="Preview shows a field of electrical currents and paths painted across a second map." mapCredits={[{"name":"Zach Moeller","url":"https://www.patreon.com/zachmoeller/home"},{"name":"Cze & Peku","url":"https://www.czepeku.com/"}]} />
+
+Electricity sends pulses along a grid or along paths painted on the map. Each painted path keeps its own color, movement, and pulse settings.
+
+Environmental filters change the Scene surface or atmosphere. They can cover the full Scene, be limited to Regions, and be moved within the effect stack.
+
+| Reference | Value |
+|---|---|
+| Package | FXMaster+ |
+| Effect kind | Filter effect |
+| Category | Environmental |
+| Runtime type | `electricity` |
+| Exposed parameters | 36 |
+
+## Automatic grid or painted current
+
+With **Manual Painting** off, current travels through channels across the Scene or Region. **Channel Spacing (Grid Spaces)** sets their separation and **Density** controls how many are active. Raise **Flicker** for local changes in brightness. **Surface Response** becomes available when **Glow** is above zero.
+
+### Trace a wire or rune
+
+<ScreenshotPreview
+  id="electricity-path"
+  title="Painted Electricity"
+  variant="wide"
+  images={[
+    {
+      src: '/images/screenshots/electricity-path.webp',
+      alt: 'Manual Painting controls beside an electric arc drawn over a circular map.',
+      label: 'Painted Electricity',
+      caption: 'Manual Painting routes the current across the map. Preview maps by Zach Moeller and Cze & Peku.',
+      width: 1514,
+      height: 1128,
+    },
+  ]}
+/>
+
+1. Enable **Manual Painting**. Choose **Tint**, **Filament Width** and **Line Movement Speed** before drawing.
+2. Choose **Brush Radius (Grid Spaces)** to set the space in which the current can move. The bright core can be much narrower than the brush.
+3. Select **Paint** and drag along the wire. Right-click or press Escape to finish. Use **Erase** for part of a path or **Clear** for all paths in the current effect.
+4. For a Region, select **Update Region Behavior** to commit the change. Each path keeps the settings it had when drawn. Switching back to automatic mode keeps the paths available for later use.
+
+### Shape the discharge
+
+**Jagged Motion** varies the shape of a moving line. **Side Filaments**, **Contact Sparks**, and **Flicker** each have their own speed. The main line can stay fixed while these details move.
+
+With **Moving Pulses** on, tune **Pulse Travel Speed**, **Pulse Length** and **Pulse Count**. Use **Reverse Pulse Direction** to run back along the stroke. With **Randomize Pulses** on, **Minimum Pulses** sets the lower bound and **Pulse Count** sets the upper bound.
+
+## Important controls
+
+- **Manual Painting** — Each painted path keeps its settings. Switching to automatic preserves the paths.
+- **Brush Radius (Grid Spaces)** — Sets the available width of a painted channel and the size of the eraser, in grid spaces. Filament Width sets the bright core.
+- **Line Movement Speed** — Controls how quickly the channel shifts. At zero a painted channel stays on the drawn path while pulses can still travel.
+- **Flicker** — Varies brightness independently across painted paths or sections of the automatic grid.
+- **Moving Pulses** — Switch between traveling pulses and continuous current.
+- **Pulse Length** — Controls the length of each bright segment along the channel.
+- **Persistent Current** — Keeps the conductor lit between moving pulses.
+
+## Setup notes
+
+- For a live wire, set **Line Movement Speed** to 0 before painting. Keep **Moving Pulses** on to send current along the fixed line.
+- To keep a path lit between pulses, enable **Persistent Current**. For a continuous beam without travelling pulses, turn **Moving Pulses** off.
+- To change an existing path, erase it and paint it again with the new settings.
+
+## Bundled preset usage
+
+No bundled preset currently uses this effect directly. Add it through <span class="fxm-control-label" data-control="filters">Filter Effects</span> or the Direct Effect API.
+
+## Parameters
+
+The table combines the settings available for this effect in Scene and Region contexts. Scene-only and Region-only badges identify controls limited to one context. Hover or focus an info button to see what the parameter changes on the canvas. Select it to keep the card open. Each card also includes the default, range or choices, context, availability, API key, and control type.
+
+<ParameterTable effectId="electricity" />
+
+## Direct-effect API example
+
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
+
+```js
+await FXMASTER.api.effects.play({
+  filters: [{
+    "id": "apiMacro_wikielectricity_f",
+    "type": "electricity",
+    "options": {
+      "manualPlacement": false,
+      "span": 3,
+      "density": 0.55,
+      "flicker": 0.25,
+      "pulseSpeed": 0.4,
+      "pulseLength": 0.35
+    }
+  }],
+});
+```
+
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikielectricity_f"]);
+```
+
+For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

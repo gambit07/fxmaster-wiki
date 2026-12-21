@@ -2,7 +2,7 @@
 title: "Ghosts"
 description: "Cute or creepy ghosts with manual placement, directional drift, and configurable visual variants."
 sidebar:
-  order: 20
+  order: 21
   badge:
     text: "FXMaster+"
     variant: caution
@@ -29,7 +29,7 @@ Ambient effects add visible movement without replacing the full weather setup. U
 | Effect kind | Particle effect |
 | Category | Ambient |
 | Runtime type | `ghosts` |
-| Exposed parameters | 30 |
+| Exposed parameters | 31 |
 
 ## Manual Placement
 
@@ -45,11 +45,12 @@ Enable **Manual Placement** to save individual Ghost positions instead of genera
 
 ## Important controls
 
-- **Variants:** Selects which ghost sprite variants can appear. Multiple selections mix those designs within the same effect.
-- **Manual Placement:** Replaces automatic ghost distribution with exact positions placed on the current Scene.
-- **Wobble:** Controls the amount of side-to-side and shape movement in the ghost animation.
-- **Displacement:** Controls how strongly the ghost artwork warps and ripples while animating.
-- **Token Avoidance:** Makes ghosts steer away from eligible tokens instead of moving directly through them.
+- **Variants** — Selects which ghost sprite variants can appear. Multiple selections mix those designs within the same effect.
+- **Manual Placement** — Replaces automatic ghost distribution with exact positions placed on the current Scene.
+- **Wobble** — Controls the amount of side-to-side and shape movement in the ghost animation.
+- **Displacement** — Controls how strongly the ghost artwork warps and ripples while animating.
+- **Token Avoidance** — Makes ghosts steer away from eligible tokens instead of moving directly through them.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -71,27 +72,28 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikighosts_p",
     "type": "ghosts",
     "options": {
-      "belowTokens": false,
-      "tint": {
-        "value": "#FFFFFF",
-        "apply": false
-      },
-      "orbit": false,
-      "direction": 0,
-      "scale": 0.27
+      "manualPlacement": false,
+      "orbit": true,
+      "orbitDirection": "mixed",
+      "scale": 0.3,
+      "density": 0.15
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikighosts_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

@@ -1,8 +1,8 @@
 ---
 title: "Snowstorm"
-description: "Dense procedural snowstorm with side-view or top-down presentation and sweeping background snow."
+description: "Snowstorm combines falling or swirling flakes with optional sheets of blowing snow and a separate layer of settled snow."
 sidebar:
-  order: 37
+  order: 39
   badge:
     text: "FXMaster"
     variant: tip
@@ -19,7 +19,7 @@ import EffectShowcase from '../../../../../components/EffectShowcase.astro';
 
 <EffectShowcase src="/videos/snowstorm.mp4" title="Snowstorm" description="Preview shows Snowstorm in Top Down mode with Background and Sweeping Snow enabled" mapName="Angela's Maps" mapUrl="https://angelamaps.com/" />
 
-Dense procedural snowstorm with side-view or top-down presentation and sweeping background snow.
+Snowstorm combines falling or swirling flakes with optional sheets of blowing snow and a separate layer of settled snow.
 
 Weather effects can cover a full Scene or be limited to Regions. Configure the placement or movement controls exposed by the effect first, then tune its appearance, population, and optional background controls.
 
@@ -37,11 +37,13 @@ Snowstorm is the denser and more directional snow effect. Within an enabled Snow
 
 ### Airborne storm
 
-Choose **Top Down** before tuning **Rotation Strength**, **Direction**, **Scale**, **Speed**, and **Density**. Rotation Strength has its largest visual effect in Top Down mode and should remain lower when the flakes need to follow a more consistent route.
+With **Top Down** off, choose a **Direction** or let an active Wind or Duststorm set the heading. With **Top Down** on, use **Rotation Strength** for a smoother swirl around the viewpoint. After a pan or zoom settles, the two moving snow fields crossfade for half a second as the view recenters. Start with **Scale** at 0.2 for small, distinct flakes.
 
 ### Background and sweeping snow
 
-**Background** adds accumulated snow with fill, opacity, variation, drift height, and drift size controls. **Sweeping Snow** adds a separate moving layer with its own opacity, scale, speed, and strength. The background is intentionally less opaque than [Snow](../snow/)’s maximum so more of the map remains visible through the storm.
+**Sweeping Snow** is on by default and works with **Background** off. Its sheets travel with the storm. Increase **Sweep Scale** for broad sheets and adjust **Sweep Opacity**, **Sweep Speed** and **Sweep Strength** independently of ground coverage.
+
+**Background** adds settled snow. Use **Background Fill** to choose immediate or gradual coverage, then tune **Background Opacity**, **Fill Variation**, **Drift Height** and **Drift Size (Grid Spaces)**.
 
 ### Token trails and refill
 
@@ -49,12 +51,14 @@ Token trails use the same width, strength, refill, refill-time, and elevation co
 
 ## Important controls
 
-- **Top Down:** Switches Snowstorm to the overhead presentation intended for top-down maps. This changes particle projection and movement, so set it before finalizing scale and direction.
-- **Rotation Strength:** How strongly particles rotate as they move. 0 = no rotation; 1 = maximum configured rotation.
-- **Direction:** Sets the primary travel direction for storm snowflakes. Directional Spread can add variation around this angle.
-- **Background:** Render a persistent settled-snow surface beneath the snow storm effect. The surface follows the same stack placement, scene or Region mask, Levels selection, and below-token/tile settings as the standard snow background.
-- **Sweeping Snow:** Adds the broad wind-swept snow sheet to the snow storm background instead of tying it to the main snowflake density.
-- **Token Trails:** Create visible background trails as tokens move through the surface. By default trails remain for the current canvas session; Refill Trails Over Time can gradually restore the background.
+- **Scale** — Sets flake size. The default is 0.2. Higher values increase size more gradually to keep large flakes distinct.
+- **Sweep Scale** — Sets the size of the passing sheets. High values form broad banks of blowing snow.
+- **Top Down** — Switches Snowstorm to the overhead presentation intended for top-down maps. This changes particle projection and movement, so set it before finalizing scale and direction.
+- **Rotation Strength** — How strongly particles rotate as they move. 0 = no rotation; 1 = maximum configured rotation.
+- **Direction** — Sets the primary travel direction for storm snowflakes. Directional Spread can add variation around this angle.
+- **Background** — Adds settled snow beneath the storm.
+- **Sweeping Snow** — Adds moving sheets of snow. It can run while the settled Background is off.
+- **Token Trails** — Create visible background trails as tokens move through the surface. By default trails remain for the current canvas session; Refill Trails Over Time can gradually restore the background.
 
 ## Setup notes
 
@@ -76,24 +80,29 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikisnowstorm_p",
     "type": "snowstorm",
     "options": {
       "topDown": true,
-      "direction": 270,
-      "speed": 0.55,
-      "density": 0.45,
+      "rotationStrength": 0.35,
+      "scale": 0.2,
+      "backgroundSweepEnabled": true,
+      "backgroundSweepScale": 0.9,
       "backgroundEnabled": false
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikisnowstorm_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

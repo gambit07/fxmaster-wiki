@@ -12,6 +12,7 @@ interface ParameterDefinition {
   label: string;
   type: string;
   default?: unknown;
+  display?: { min: number; max: number; value: number; step: number; unit: string };
   description: string;
   tooltip?: string;
   sceneOnly?: boolean;
@@ -63,6 +64,8 @@ function formatValue(value: unknown): string {
 }
 
 function formatDefault(parameter: ParameterDefinition): string {
+  if (parameter.display) return `${parameter.display.value}${parameter.display.unit}`;
+  if (parameter.type.endsWith('-actions')) return '—';
   if (Array.isArray(parameter.default) && parameter.default.length === 0) {
     if (parameter.id === 'levels') return 'All Levels';
     if (parameter.id === 'soundFxManualSoundIds') return 'Rule default';
@@ -82,6 +85,10 @@ function formatDefault(parameter: ParameterDefinition): string {
 }
 
 function formatRange(parameter: ParameterDefinition): string {
+  if (parameter.display) {
+    const { min, max, step, unit } = parameter.display;
+    return `${min}–${max}${unit} · step ${step} · API ${parameter.min}–${parameter.max}`;
+  }
   if (parameter.min === undefined && parameter.max === undefined) return '—';
   const min = parameter.min ?? '…';
   const max = parameter.max ?? '…';

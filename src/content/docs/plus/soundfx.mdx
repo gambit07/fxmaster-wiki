@@ -16,11 +16,11 @@ Select <span class="fxm-control-label" data-control="soundfx-manager">Manage Sou
   images={[
     {
       src: '/images/screenshots/sound-effects-manager.webp',
-      alt: 'Sound Effects Manager showing several ambient weather rules with controls to enable, edit, duplicate, or delete each rule.',
+      alt: 'Sound Effects Manager showing five PSFX Ambience rules, starting with Water, and the disabled General Token Movement rule.',
       label: 'Rule list',
-      caption: 'The Sound Effects Manager lists saved rules and provides controls to enable, edit, duplicate, or delete each one.',
-      width: 713,
-      height: 906,
+      caption: 'Water has three sound files. Use Edit Rule to check the files or change the rule’s playback mode.',
+      width: 1452,
+      height: 2582,
     },
   ]}
 />
@@ -39,8 +39,8 @@ The window lists saved rules, their matching effects, selected playback mode, de
       alt: 'Sound Effects Manager with the overflow menu location highlighted at the top-right of the window.',
       label: 'Overflow menu',
       caption: 'Use the overflow menu in the Sound Effects Manager to access rule import and export actions.',
-      width: 713,
-      height: 906,
+      width: 1452,
+      height: 2582,
     },
   ]}
 />
@@ -98,6 +98,12 @@ The **Rule Type** field provides two options.
 
 **Token Movement** rules trigger from eligible token movement through matching effects. They add **Movement Delay**, **Token Elevation Threshold**, **Token Radius**, easing, wall handling, and muffling options.
 
+### General Token Movement
+
+**General Token Movement** starts disabled. Add sounds and enable it for footsteps even where no effect is active. A matching Token Movement rule takes priority for that token. For example, splashing in a Water Region can replace the usual footsteps until the token leaves the channel.
+
+With the optional `psfx-patreon` module installed, the built-in rule can start with eight outdoor footstep sounds. This pack is separate from PSFX Ambience.
+
 ## Build a rule
 
 1. Select <span class="fxm-control-label" data-control="soundfx-manager">Manage Sound Effects</span> from <span class="fxm-control-label" data-control="effects">FXMaster Controls</span>.
@@ -126,7 +132,7 @@ Use **Multi-Sound Mode** to choose how multiple sound entries are handled:
 | Parallel | Plays all configured sounds simultaneously. |
 | Sequential | Plays one sound at a time in priority order. |
 | Random | Plays one sound at a time, selected randomly from the rule. |
-| Manual | Uses only the sounds selected through **Manual Sounds** on each matching effect row. |
+| Manual | Uses the files selected in **Manual Sounds**. An empty selection uses the first file in the rule. |
 
 Manual mode can offer light, moderate, and heavy variants from one rule while allowing each effect instance to choose which sounds are available.
 
@@ -165,13 +171,25 @@ Use a **Movement Delay** range to avoid a rigid sound on every movement update.
 
 ### Effect-level controls
 
-A particle or filter displays **Sound FX** only when an active rule matches that effect. When the matching rule uses Manual mode and contains multiple sounds, the effect row also displays **Manual Sounds**.
+When an enabled rule matches, turn on **Sound FX** on the effect row. The badge beside the switch names the active rule. Hover over it for the rule type and any missing file names.
+
+For a Manual rule with several files, choose the tracks in **Manual Sounds**. Unavailable choices appear dimmed. If an automatic rule has no playable files, its badge turns red.
 
 ## PSFX Ambience defaults
 
-When the `psfx-ambience` module is present, FXMaster+ can install default rules for [Rain](../../reference/effects/details/rain/), [Wind](../../reference/effects/details/wind/), [Lightning](../../reference/effects/details/lightning/), and [Lightning Bolts](../../reference/effects/details/lightningbolts/). Use **Reset PSFX Rules to Default** from the **Sound Effects Manager** overflow menu to restore those built-in rules while preserving custom rules. The module is available through [PeriSFX on Patreon](https://www.patreon.com/PeriSFX).
+With [PSFX Ambience](https://www.patreon.com/PeriSFX) (`psfx-ambience`) installed, FXMaster+ supplies five enabled Environmental rules. Each uses **Manual** playback and a 250 ms fade. Turn on **Sound FX** for the effect and choose the ambience for that Scene or Region.
 
-The default rule set uses versioned identifiers, so restoring defaults does not overwrite unrelated custom rules.
+| Effect | Type | Sound choices |
+| --- | --- | --- |
+| [Water](../../reference/effects/details/water/) | Filter | Stream, River, Waterfall |
+| [Rain](../../reference/effects/details/rain/) | Particle | Light, Moderate, Heavy |
+| [Wind](../../reference/effects/details/wind/) | Filter | Light, Moderate, Heavy |
+| [Lightning](../../reference/effects/details/lightning/) | Filter | Near or far thunder, frequent or infrequent |
+| [Lightning Bolts](../../reference/effects/details/lightningbolts/) | Filter | Near or far thunder, frequent or infrequent |
+
+For example, select **Stream** on a narrow Water Region and **Waterfall** on a separate Region at the drop. Leaving the selection empty uses the first sound, **Stream**, in the default Water rule.
+
+An existing world can pick up the new Water rule without resetting its other rules. To restore all five built-in rules, choose **Reset PSFX Rules to Default** in the **Sound Effects Manager** overflow menu. This replaces edits to the built-in rules and preserves custom rules.
 
 ## Suppression
 
@@ -199,7 +217,7 @@ Add **FXMaster: Suppress Scene Sounds** to a Region to suppress selected Scene-l
 | Environmental Sounds | Suppresses Scene-level **Environmental** rules inside the Region when enabled. |
 | Token Movement Sounds | Suppresses Scene-level **Token Movement** rules inside the Region when enabled. |
 | Enable easing | Fades the selected Scene-level sound types as the listener moves through the Region boundary instead of changing them immediately. |
-| Enable muffling | Applies a muffled treatment to the selected sound types instead of fully suppressing them. |
+| Enable muffling | Uses the effect and intensity set on this Region in place of muting the selected scene sounds. |
 | Muffled Effect | Selects **Lowpass Filter**, **Highpass Filter**, or **Reverb** while muffling is enabled. |
 | Muffled Effect Intensity | Sets the strength of the selected muffled effect from 1 to 10. |
 

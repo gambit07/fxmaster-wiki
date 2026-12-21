@@ -3,11 +3,34 @@ title: Weather Effects
 description: Rain, hail, snow, snowstorm, clouds, fog, Fire, Sandstorm, and Wind Wisps particle guidance.
 ---
 
+import ScreenshotPreview from '../../../components/ScreenshotPreview.astro';
 import EffectCatalog from '../../../components/EffectCatalog.astro';
 
 Weather particles provide the main moving layer for [Rain](../../reference/effects/details/rain/), [Snow](../../reference/effects/details/snow/), [Hail](../../reference/effects/details/hail/), [Fog](../../reference/effects/details/fog/), [Fire](../../reference/effects/details/fireparticles/), [Wind Wisps](../../reference/effects/details/windwisps/), and similar effects. Configure the presentation and movement controls that the selected effect actually exposes before adding filters on top.
 
 FXMaster particle effects also appear in Foundry's Scene **Weather Effect** field. That route is available if needed, but it uses default values without FXMaster parameter controls. Most users should use [Foundry Scene weather effects](../#foundry-scene-weather-effects) only as a fallback or quick default option rather than a normal FXMaster workflow.
+
+## Blowing snow without accumulation
+
+<ScreenshotPreview
+  id="sweeping-snow"
+  title="Sweeping Snow"
+  variant="tall"
+  images={[
+    {
+      src: '/images/screenshots/sweeping-snow.webp',
+      alt: 'Snowstorm with the independent Sweeping Snow controls expanded, Sweep Scale focused and Background off.',
+      label: 'Sweeping Snow',
+      caption: 'A high Sweep Scale produces broad sheets. Keep Background off for blowing snow without ground cover.',
+      width: 816,
+      height: 820,
+    },
+  ]}
+/>
+
+Enable [Snowstorm](../../reference/effects/details/snowstorm/) and keep **Sweeping Snow** on with **Background** off. Use a high **Sweep Scale** for broad sheets across the map. **Sweep Opacity** and **Sweep Strength** control visibility separately from settled snow.
+
+Use **Direction** for a side view or **Top Down** with **Rotation Strength** for swirling flakes. **Scale** starts at 0.2. Switch on Background separately for snowdrifts and token trails.
 
 ## Recommended workflow
 

@@ -29,7 +29,7 @@ Environmental filters change the Scene surface or atmosphere. They can cover the
 | Effect kind | Filter effect |
 | Category | Environmental |
 | Runtime type | `auroraborealis` |
-| Exposed parameters | 35 |
+| Exposed parameters | 34 |
 
 ## Presentation modes
 
@@ -49,21 +49,19 @@ The shared ribbon controls are **Aurora Count**, **Intensity**, **Speed**, **Rib
 
 ## Important controls
 
-- **Aurora Mode:** Selects the Side, Top-Down, or Horizon presentation. Each mode changes how the aurora is positioned and which controls are available.
-- **Aurora Palette:** Selects a built-in five-color aurora palette or enables the custom color controls.
-- **Aurora Count:** Sets how many separate aurora ribbons are rendered at once.
-- **Intensity:** Controls the brightness and opacity of the aurora ribbons.
-- **Ribbon Width:** Changes the width of each aurora ribbon.
-- **Waviness:** Controls how strongly the aurora ribbons bend and undulate along their length.
-- **Softness:** Controls how soft the ribbon edges and internal folds appear.
-- **Above Darkness:** Presents the luminous contribution from Aurora Borealis above Foundry scene darkness. This option is available only on compatible luminous filters.
+- **Aurora Mode** — Selects the Side, Top-Down, or Horizon presentation. Each mode changes how the aurora is positioned and which controls are available.
+- **Aurora Palette** — Selects a built-in five-color aurora palette or enables the custom color controls.
+- **Aurora Count** — Sets how many separate aurora ribbons are rendered at once.
+- **Intensity** — Controls the brightness and opacity of the aurora ribbons.
+- **Ribbon Width** — Changes the width of each aurora ribbon.
+- **Waviness** — Controls how strongly the aurora ribbons bend and undulate along their length.
+- **Softness** — Controls how soft the ribbon edges and internal folds appear.
 
 ## Setup notes
 
 - Aurora Mode selects Side, Top Down, or Horizon presentation, each with its own placement controls.
 - Built-in palettes provide coordinated colors. Custom Colors exposes five color slots and Mixed Colors.
 - Aurora Count, Intensity, Speed, Ribbon Width, Waviness, and Softness define the ribbons themselves.
-- Above Darkness presents the luminous ribbon contribution above Foundry scene darkness.
 
 ## Bundled preset usage
 
@@ -79,10 +77,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikiauroraborealis_f",
     "type": "auroraborealis",
@@ -95,8 +93,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikiauroraborealis_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

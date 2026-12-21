@@ -1,8 +1,8 @@
 ---
 title: "Neon"
-description: "Selective neon fill, outlines, halo, source-color matching, pulse, slide, flicker, and above-darkness presentation."
+description: "Selective neon fill, outlines, halo, source-color matching, pulse, slide, and flicker."
 sidebar:
-  order: 28
+  order: 30
   badge:
     text: "FXMaster+"
     variant: caution
@@ -19,7 +19,7 @@ import EffectShowcase from '../../../../../components/EffectShowcase.astro';
 
 <EffectShowcase src="/videos/neon.mp4" title="Neon" description="Preview shows Neon in Fill + Outline mode using custom source color matching" mapName="Cze & Peku" mapUrl="https://www.czepeku.com/" />
 
-Selective neon fill, outlines, halo, source-color matching, pulse, slide, flicker, and above-darkness presentation.
+Selective neon fill, outlines, halo, source-color matching, pulse, slide, and flicker.
 
 Visual filters change the rendered Scene. Check map, token, and text visibility after changing their strength or opacity.
 
@@ -29,7 +29,7 @@ Visual filters change the rendered Scene. Check map, token, and text visibility 
 | Effect kind | Filter effect |
 | Category | Visual |
 | Runtime type | `neon` |
-| Exposed parameters | 48 |
+| Exposed parameters | 47 |
 
 ## Source color matching
 
@@ -47,20 +47,19 @@ Outline modes expose **Outline Definition**, **Outline Width**, **Outline Streng
 
 **Pulse** alternates between on and off states. **Slide** sweeps an active band across the effect area. Pulse and Slide are mutually exclusive, while **Flicker** can be combined with either one.
 
-**Above Darkness** presents Neon’s luminous contribution above Foundry scene darkness without changing its order relative to the other FXMaster rows.
+For a glow that stays bright over fog, enable **Include Foundry Darkness/Fog in FX Stack** and place Neon above **Foundry Darkness/Fog** in [Manage Layers](../../../../regions/manage-layers/). This moves the entire Neon effect, including its fill and outline.
 
 ## Important controls
 
-- **Source Color Matching:** Chooses whether Neon matches Color Families, Custom Colors, or both.
-- **Affected Source Colors:** Selects which source color families are eligible for Neon. All includes every available family.
-- **Neon Style:** Selects Fill, Outline, or Fill + Outline for the matched parts of the scene.
-- **Intensity:** Controls the overall Neon strength. Higher values increase the visible Fill and Outline contribution.
-- **Halo Strength:** Controls Halo brightness. 0 disables the halo; higher values make it more prominent around matched areas.
-- **Outline Width:** Controls the rendered width of the Outline around matched areas.
-- **Pulse:** Cycles Neon between on and off states. Pulse and Slide are mutually exclusive.
-- **Slide:** Sweeps an active Neon band across the effect area. Slide and Pulse are mutually exclusive.
-- **Flicker:** Adds irregular brightness variation to Fill, Outline, and Halo. Flicker can be used with either Pulse or Slide.
-- **Above Darkness:** Presents the luminous contribution from Neon above Foundry scene darkness. This option is available only on compatible luminous filters.
+- **Source Color Matching** — Chooses whether Neon matches Color Families, Custom Colors, or both.
+- **Affected Source Colors** — Selects which source color families are eligible for Neon. All includes every available family.
+- **Neon Style** — Selects Fill, Outline, or Fill + Outline for the matched parts of the scene.
+- **Intensity** — Controls the overall Neon strength. Higher values increase the visible Fill and Outline contribution.
+- **Halo Strength** — Controls Halo brightness. 0 disables the halo; higher values make it more prominent around matched areas.
+- **Outline Width** — Controls the rendered width of the Outline around matched areas.
+- **Pulse** — Cycles Neon between on and off states. Pulse and Slide are mutually exclusive.
+- **Slide** — Sweeps an active Neon band across the effect area. Slide and Pulse are mutually exclusive.
+- **Flicker** — Adds irregular brightness variation to Fill, Outline, and Halo. Flicker can be used with either Pulse or Slide.
 
 ## Setup notes
 
@@ -80,10 +79,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikineon_f",
     "type": "neon",
@@ -101,8 +100,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikineon_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

@@ -5,11 +5,12 @@ interface Props {
   src: string;
   title: string;
   description: string;
+  mapCredits?: { name: string; url: string }[];
   mapName?: string;
   mapUrl?: string;
 }
 
-const { src, title, description, mapName, mapUrl } = Astro.props;
+const { src, title, description, mapName, mapUrl, mapCredits } = Astro.props;
 const resolvedSrc = withBase(src);
 ---
 
@@ -35,6 +36,17 @@ const resolvedSrc = withBase(src);
         <span>{description}</span>
       </div>
     </div>
+    {mapCredits?.length && (
+      <div class="fxm-map-credits" aria-label="Map credits">
+        <span>Maps by</span>
+        {mapCredits.map(({ name, url }, index) => (
+          <Fragment>
+            {index > 0 && <span>and</span>}
+            <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
+          </Fragment>
+        ))}
+      </div>
+    )}
     {mapName && mapUrl && (
       <div class="fxm-effect-showcase__meta-item fxm-effect-showcase__map-credit">
         <button type="button" class="fxm-effect-showcase__meta-trigger fxm-effect-showcase__map-trigger">Map maker</button>
@@ -46,3 +58,19 @@ const resolvedSrc = withBase(src);
     )}
   </div>
 </section>
+
+<style>
+  .fxm-map-credits {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.3rem;
+    margin: 0 !important;
+    font-size: 0.875rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .fxm-map-credits > * {
+    margin: 0 !important;
+  }
+</style>

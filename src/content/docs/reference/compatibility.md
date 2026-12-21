@@ -22,7 +22,7 @@ FXMaster supports Foundry's core Levels functionality in Foundry VTT V14. The Le
 
 ## PSFX Ambience
 
-FXMaster+ can create default SoundFX rules when the `psfx-ambience` module is installed and active. The default PSFX rules and reset option are not shown when the module is absent or inactive. The module is available through [PeriSFX on Patreon](https://www.patreon.com/PeriSFX).
+With `psfx-ambience` installed, FXMaster+ offers [five default sound rules](../../plus/soundfx/#psfx-ambience-defaults) for Water, Rain, Wind, Lightning and Lightning Bolts. The separate `psfx-patreon` module can supply footsteps for [General Token Movement](../../plus/soundfx/#general-token-movement). Custom rules can use local audio files without either pack. The sound packs are available through [PeriSFX on Patreon](https://www.patreon.com/PeriSFX).
 
 ## Hosting and assets
 

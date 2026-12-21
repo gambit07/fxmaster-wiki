@@ -2,7 +2,7 @@
 title: "Predator"
 description: "Thermal color grading and token heat seeking with contrast, edge definition, scanlines, and sensor noise."
 sidebar:
-  order: 30
+  order: 32
   badge:
     text: "FXMaster"
     variant: tip
@@ -38,13 +38,13 @@ This does not reveal hidden or occluded tokens. Effect masks, layer placement, a
 
 ## Important controls
 
-- **Token Heat Seek:** Uses visible tokens with selected dispositions as the heat sources in a full thermal image, while the surroundings remain cooler. Existing visibility masks and layer placement still apply.
-- **Token Disposition:** Selects which visible token dispositions act as heat sources while Token Heat Seek is enabled. Tokens excluded by visibility or masking are not revealed through this setting.
-- **Thermal Strength:** Blends the false-color thermal palette into the source image. 0 retains the original scene colors; 1 uses the full thermal treatment.
-- **Thermal Contrast:** Separates cool and hot values in the thermal palette. Higher values create stronger temperature differences across the scene.
-- **Edge Definition:** Highlights local temperature boundaries so creatures, objects, and terrain produce sharper thermal silhouettes.
-- **Scanline Strength:** Controls the brightness variation of the moving scanline pattern. Set it to 0 to hide the scanlines while keeping the other Predator systems active.
-- **Scanline Speed:** Controls how quickly the scanline pattern travels across the scene. 0 stops the scanline movement.
+- **Token Heat Seek** — Uses visible tokens with selected dispositions as the heat sources in a full thermal image, while the surroundings remain cooler. Existing visibility masks and layer placement still apply.
+- **Token Disposition** — Selects which visible token dispositions act as heat sources while Token Heat Seek is enabled. Tokens excluded by visibility or masking are not revealed through this setting.
+- **Thermal Strength** — Blends the false-color thermal palette into the source image. 0 retains the original scene colors; 1 uses the full thermal treatment.
+- **Thermal Contrast** — Separates cool and hot values in the thermal palette. Higher values create stronger temperature differences across the scene.
+- **Edge Definition** — Highlights local temperature boundaries so creatures, objects, and terrain produce sharper thermal silhouettes.
+- **Scanline Strength** — Controls the brightness variation of the moving scanline pattern. Set it to 0 to hide the scanlines while keeping the other Predator systems active.
+- **Scanline Speed** — Controls how quickly the scanline pattern travels across the scene. 0 stops the scanline movement.
 
 ## Setup notes
 
@@ -63,10 +63,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikipredator_f",
     "type": "predator",
@@ -81,8 +81,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikipredator_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

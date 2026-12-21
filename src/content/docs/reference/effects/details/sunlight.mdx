@@ -2,7 +2,7 @@
 title: "Sunlight"
 description: "Directional sunlight rays with beam, color, edge fade, and intensity controls."
 sidebar:
-  order: 41
+  order: 43
   badge:
     text: "FXMaster+"
     variant: caution
@@ -29,23 +29,21 @@ Environmental filters change the Scene surface or atmosphere. They can cover the
 | Effect kind | Filter effect |
 | Category | Environmental |
 | Runtime type | `sunlight` |
-| Exposed parameters | 18 |
+| Exposed parameters | 17 |
 
 ## Important controls
 
-- **Parallel Rays:** Keeps the sunlight rays parallel instead of making them converge toward a single source point.
-- **Ray Direction:** Sets the direction the sunlight rays travel across the canvas.
-- **Ray Intensity:** Controls the brightness and visual strength of the sunlight rays.
-- **Ray Volume:** Controls how much ray detail and variation fills the beam area. Higher values create a fuller, more textured light volume.
-- **Ray Length:** Controls how far each sunlight ray extends across the canvas.
-- **Opacity:** Controls the overall opacity of the sunlight rays.
-- **Above Darkness:** Presents the luminous contribution from Sunlight above Foundry scene darkness. This option is available only on compatible luminous filters.
+- **Parallel Rays** — Keeps the sunlight rays parallel instead of making them converge toward a single source point.
+- **Ray Direction** — Sets the direction the sunlight rays travel across the canvas.
+- **Ray Intensity** — Controls the brightness and visual strength of the sunlight rays.
+- **Ray Volume** — Controls how much ray detail and variation fills the beam area. Higher values create a fuller, more textured light volume.
+- **Ray Length** — Controls how far each sunlight ray extends across the canvas.
+- **Opacity** — Controls the overall opacity of the sunlight rays.
 
 ## Setup notes
 
 - Ray Direction and Ray Length establish the beam geometry, while Ray Intensity, Opacity, and Tint establish visibility.
 - Parallel Rays works well for broad sunlight. Disabling it makes the rays converge toward a more localized source point.
-- Above Darkness presents the luminous ray contribution above Foundry scene darkness.
 
 ## Bundled preset usage
 
@@ -65,10 +63,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikisunlight_f",
     "type": "sunlight",
@@ -82,8 +80,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikisunlight_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

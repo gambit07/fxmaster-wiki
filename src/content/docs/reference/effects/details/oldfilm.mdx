@@ -2,7 +2,7 @@
 title: "Old Film"
 description: "Applies scratches, noise, flicker, and vintage film degradation."
 sidebar:
-  order: 29
+  order: 31
   badge:
     text: "FXMaster"
     variant: tip
@@ -30,11 +30,11 @@ Visual filters change the rendered Scene. Check map, token, and text visibility 
 
 ## Important controls
 
-- **Sepia:** Adds a warm brown archival tint to the scene. Higher values move farther away from the original colors.
-- **Noise Density:** Controls how much animated film grain appears over the scene.
-- **Noise Size:** Changes the size of the film-grain pattern. Higher values make each grain cluster larger and more visible.
-- **Scratch Density:** Changes how many film scratches are visible at the same time.
-- **Scratch Size:** Changes the width and visibility of individual film scratches.
+- **Sepia** — Adds a warm brown archival tint to the scene. Higher values move farther away from the original colors.
+- **Noise Density** — Controls how much animated film grain appears over the scene.
+- **Noise Size** — Changes the size of the film-grain pattern. Higher values make each grain cluster larger and more visible.
+- **Scratch Density** — Changes how many film scratches are visible at the same time.
+- **Scratch Size** — Changes the width and visibility of individual film scratches.
 
 ## Setup notes
 
@@ -53,10 +53,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikioldfilm_f",
     "type": "oldfilm",
@@ -65,8 +65,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikioldfilm_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

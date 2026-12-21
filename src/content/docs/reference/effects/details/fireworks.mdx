@@ -1,8 +1,8 @@
 ---
 title: "Fireworks"
-description: "Procedural firework shells and spark dragons with selectable palettes, flight patterns, launch trails, and Above Darkness presentation."
+description: "Procedural firework shells and spark dragons with selectable palettes, flight patterns, and launch trails."
 sidebar:
-  order: 16
+  order: 17
   badge:
     text: "FXMaster+"
     variant: caution
@@ -19,7 +19,7 @@ import EffectShowcase from '../../../../../components/EffectShowcase.astro';
 
 <EffectShowcase src="/videos/fireworks-dragon.mp4" title="Fireworks" description="Preview shows Fireworks in Dragon mode" mapName="Tom Cartos" mapUrl="https://www.tomcartos.com/" />
 
-Procedural firework shells and spark dragons with selectable palettes, flight patterns, launch trails, and Above Darkness presentation.
+Procedural firework shells and spark dragons with selectable palettes, flight patterns, and launch trails.
 
 Use Fireworks for a repeating display across a Scene or within a Region. Burst and Dragon modes have separate timing and shape controls.
 
@@ -60,26 +60,27 @@ Dragon mode forms a spark dragon, sends it through a flight pattern, and finishe
 
 Use **Firework Size (grid units)** for burst or dragon size and **Shell Size** for the launching shell trail. **Launch Height (grid units)** sets the launch distance. Choose **Top Down** for an overhead view. The available Scene or Region space can limit how large the effect appears.
 
-**Spark Trail Length**, **Gravity**, **Wind Drift**, and **Wind Direction** shape the loose sparks. Wind Drift is a Fireworks control, not a link to the Wind filter.
+**Wind Drift** sets how far sparks travel and also influences Dragon flight and its finale. Above zero, **Synchronized Direction** can take the heading from [Wind](../wind/) or [Duststorm](../duststorm/). Otherwise **Wind Direction** supplies the heading. **Spark Trail Length** and **Gravity** shape the loose sparks.
 
-### Above Darkness and Region events
+### Layer placement and Region events
 
-**Above Darkness** is enabled by default. It keeps the luminous fireworks visible over Scene darkness without creating Foundry light sources.
+When **Include Foundry Darkness/Fog in FX Stack** is enabled, move Fireworks above **Foundry Darkness/Fog** in [Manage Layers](../../../../regions/manage-layers/) for a bright display over fog. Keep it below the row to let the Scene’s lighting and fog affect the display. Fireworks do not create Foundry light sources.
 
 To start the display when a token enters an area, add Fireworks to a Region particle behavior and configure its **Events**. See [Token enter and exit events](../../../../regions/#events). Event activation controls the whole repeating display; it does not fire exactly one shell for each crossing.
 
 ## Important controls
 
-- **Firework Mode:** Selects Burst for conventional firework shells or Dragon for a forming, flying spark dragon and its finale. Mode-specific controls appear for the selected presentation.
-- **Top Down:** Shows the launch and burst from an overhead viewpoint instead of a side-facing view. Top Down also changes the projected dragon flight; it does not select a different burst style.
-- **Color Palette:** Chooses the color palettes available to the effect. Each shell or dragon selects one palette; Custom Colors uses the enabled custom color slots, and an empty selection uses Celebration.
-- **Period:** Sets the interval in milliseconds between Burst launches or volleys. In Dragon mode, this pause starts after the dragon sequence and its follow-up burst finish.
-- **Firework Size (grid units):** Sets the size of the firework burst or dragon in grid units. The effect fits the result to the visible Scene or Region area, so a narrow Region can limit the final size.
-- **Flight Patterns:** Chooses Circular, Figure 8, or both as possible dragon flight paths. An empty selection allows both patterns; Flight Direction rotates the chosen path.
-- **Flight Direction:** Rotates the dragon flight path and establishes its facing when Flight Distance is zero. While travelling, the dragon faces along its path.
-- **Flight Distance:** Controls how far the dragon moves along its flight pattern. At 0 it stays near its origin, while body animation and Wind Drift can still provide movement.
-- **Flight Speed:** Controls how quickly the dragon moves along its flight path without changing Dragon Duration. At 0 path travel pauses; at 0.5 it uses the standard travel speed and at 1 it travels twice as quickly.
-- **Above Darkness:** Presents the fireworks above Foundry scene darkness. Enabled by default; it changes the luminous presentation rather than creating Foundry light sources.
+- **Wind Drift** — Sets how far sparks drift. Increase it above zero for Synchronized Direction to affect bursts, Dragon flight and the finale.
+- **Synchronized Direction** — Lets Fireworks follow Wind or Duststorm. A source in the same Region takes priority. With no active source, the effect keeps its own heading.
+- **Firework Mode** — Selects Burst for conventional firework shells or Dragon for a forming, flying spark dragon and its finale. Mode-specific controls appear for the selected presentation.
+- **Top Down** — Shows the launch and burst from an overhead viewpoint instead of a side-facing view. Top Down also changes the projected dragon flight; it does not select a different burst style.
+- **Color Palette** — Chooses the color palettes available to the effect. Each shell or dragon selects one palette; Custom Colors uses the enabled custom color slots, and an empty selection uses Celebration.
+- **Period** — Sets the interval in milliseconds between Burst launches or volleys. In Dragon mode, this pause starts after the dragon sequence and its follow-up burst finish.
+- **Firework Size (grid units)** — Sets the size of the firework burst or dragon in grid units. The effect fits the result to the visible Scene or Region area, so a narrow Region can limit the final size.
+- **Flight Patterns** — Chooses Circular, Figure 8, or both as possible dragon flight paths. An empty selection allows both patterns; Flight Direction rotates the chosen path.
+- **Flight Direction** — Rotates the dragon flight path and establishes its facing when Flight Distance is zero. While travelling, the dragon faces along its path.
+- **Flight Distance** — Controls how far the dragon moves along its flight pattern. At 0 it stays near its origin, while body animation and Wind Drift can still provide movement.
+- **Flight Speed** — Controls how quickly the dragon moves along its flight path without changing Dragon Duration. At 0 path travel pauses; at 0.5 it uses the standard travel speed and at 1 it travels twice as quickly.
 
 ## Setup notes
 
@@ -87,7 +88,7 @@ To start the display when a token enters an area, add Fireworks to a Region part
 - Top Down changes the viewpoint. Firework Size (grid units) and Launch Height (grid units) are also limited by the available Scene or Region area.
 - A longer Period leaves more space between launches. In Dragon mode the pause follows the dragon sequence and its final burst.
 - Increase Sparks per Shell, Shells per Volley, or Dragon Spark Detail gradually; higher values require more rendering work.
-- Fireworks uses its own Wind Drift and Wind Direction controls and does not expose a Sound FX toggle.
+- Raise Wind Drift above 0 to use Synchronized Direction. Fireworks has no Sound FX toggle.
 
 ## Bundled preset usage
 
@@ -101,28 +102,33 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikifireworks_p",
     "type": "fireworks",
     "options": {
       "fireworkMode": "dragon",
+      "wind": 0.12,
+      "synchronizedDirection": true,
       "dragonPatterns": [
         "circular",
         "figure8"
       ],
       "dragonDuration": 15000,
       "dragonTravel": 0.6,
-      "dragonSpeed": 0.5,
-      "aboveDarkness": true
+      "dragonSpeed": 0.5
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikifireworks_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

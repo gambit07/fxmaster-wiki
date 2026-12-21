@@ -1,0 +1,63 @@
+---
+title: Wind Movement Painting
+description: Paint the map features that bend in the wind and control the highlights that pass over them.
+---
+
+import ScreenshotPreview from '../../../components/ScreenshotPreview.astro';
+
+[Wind](../../reference/effects/details/wind/) is part of core FXMaster. It can move highlights across a Scene or Region, bend painted areas of the artwork and set the travel direction of compatible effects. Each of these works independently.
+
+## Paint a Wind mask
+
+<ScreenshotPreview
+  id="wind-painting"
+  title="Wind Movement Painting"
+  variant="tall"
+  images={[
+    {
+      src: '/images/screenshots/wind-painting.webp',
+      alt: 'Wind painting enabled with Highlight-Only Distortion off, followed by the movement controls and brush tools.',
+      label: 'Wind Movement Painting',
+      caption: 'In this example the painted artwork moves even between highlights.',
+      width: 816,
+      height: 1026,
+    },
+  ]}
+/>
+
+1. Open <span class="fxm-control-label" data-control="filters">Filter Effects</span> for the Scene, or edit **FXMaster: Filter Effects** on a Region. Enable **Wind**.
+2. Enable **Wind Movement Painting**. Set **Brush Radius (Grid Spaces)** to fit the artwork.
+3. Under **Painting**, select **Paint** and drag over a tree canopy, curtain or banner. Keep trunks, poles and nearby walls outside the brush.
+4. Use **Erase** to trim the edge. **Clear** removes the mask in the current scope. Disabling painting preserves the mask.
+5. For a Region, select **Update Region Behavior** to save. Closing the sheet discards pending strokes. Scene painting saves with the Scene.
+
+## Choose when the artwork moves
+
+| Desired result | Settings |
+|---|---|
+| Streaks across the map | Set **Density** and **Highlight** above zero. Painting can stay off. |
+| Foliage that moves continuously | Paint the foliage, raise **Distortion** and leave **Highlight-Only Distortion** off. |
+| A flag that moves only during gusts | Paint the flag and enable **Highlight-Only Distortion**. Keep **Density** and **Highlight** above zero. |
+| Moving artwork without visible streaks | Use a painted area, disable **Highlight-Only Distortion** and set **Highlight** to zero. |
+
+Adjust **Sway Strength** and **Sway Frequency** for the slow bend, **Turbulence** for irregular movement and **Gustiness** for changes in speed. A blank mask leaves the artwork still even when highlights are moving.
+
+## Share the direction
+
+<ScreenshotPreview
+  id="wind-heading"
+  title="Wind direction limits"
+  variant="tall"
+  images={[
+    {
+      src: '/images/screenshots/wind-heading.webp',
+      alt: 'Wind set to north with a 90° range, a 45° maximum turn and 30 seconds between changes.',
+      label: 'Wind direction limits',
+      caption: 'This example lets Wind pick headings from northwest to northeast, turning by at most 45° each time.',
+      width: 816,
+      height: 1234,
+    },
+  ]}
+/>
+
+Enable **Synchronized Direction** on the receiving effect. For changing wind, try **Random Direction Range** at 90° with **Max Turn per Change** at 15°. See [Direction and Movement](../../concepts/direction-and-movement/) for Region priority, fallbacks and API values.

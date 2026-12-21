@@ -61,7 +61,9 @@ The Sound FX control is useful only when an active rule matches the effect. Conf
 - is not excluded by Region or suppression behavior;
 - satisfies its Environmental or Token Movement conditions.
 
-For default rules, confirm the `psfx-ambience` module is active and use **Reset PSFX Rules to Default** from the **Sound Effects Manager** overflow menu if you may have removed a default rule or would like to reset them to their default state.
+Hover over the rule badge beside **Sound FX** to check for missing files. For a Manual rule, choose an available file in **Manual Sounds**. With [Water](../effects/details/water/), try the stream, river, or waterfall file.
+
+If a [PSFX Ambience default](../../plus/soundfx/#psfx-ambience-defaults) is missing, check that `psfx-ambience` is installed. **Reset PSFX Rules to Default** in the **Sound Effects Manager** overflow menu restores all five defaults. This resets edits to built-in rules but keeps custom rules.
 
 ## Effects drift during pan or zoom
 

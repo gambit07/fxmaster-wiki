@@ -2,7 +2,7 @@
 title: "Wind Wisps"
 description: "Wind-streak particles with synchronized direction, turbulence, gustiness, and distortion controls."
 sidebar:
-  order: 45
+  order: 47
   badge:
     text: "FXMaster+"
     variant: caution
@@ -29,15 +29,16 @@ Weather effects can cover a full Scene or be limited to Regions. Configure the p
 | Effect kind | Particle effect |
 | Category | Weather |
 | Runtime type | `windwisps` |
-| Exposed parameters | 21 |
+| Exposed parameters | 22 |
 
 ## Important controls
 
-- **Direction:** Sets the primary travel direction for wind wisps. Directional Spread can add variation around this angle.
-- **Synchronized Direction:** Uses the active Wind or Duststorm direction for Wind Wisps. When the source direction changes, this effect follows it.
-- **Turbulence:** Adds small irregular direction changes to the visible wisps.
-- **Gustiness:** Adds larger pulses in wisp speed so the flow does not remain constant.
-- **Distortion:** Controls how strongly each wisp bends and distorts while moving.
+- **Direction** — Sets the primary travel direction for wind wisps. Directional Spread can add variation around this angle.
+- **Synchronized Direction** — Lets Wind Wisps follow Wind or Duststorm. A source in the same Region takes priority. With no active source, the effect keeps its own heading.
+- **Turbulence** — Adds small irregular direction changes to the visible wisps.
+- **Gustiness** — Adds larger pulses in wisp speed so the flow does not remain constant.
+- **Distortion** — Controls how strongly each wisp bends and distorts while moving.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -58,10 +59,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikiwindwisps_p",
     "type": "windwisps",
@@ -77,8 +78,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikiwindwisps_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

@@ -26,15 +26,16 @@ Weather effects can cover a full Scene or be limited to Regions. Configure the p
 | Effect kind | Particle effect |
 | Category | Weather |
 | Runtime type | `clouds` |
-| Exposed parameters | 24 |
+| Exposed parameters | 25 |
 
 ## Important controls
 
-- **Orbit:** Makes clouds circulate around the effect area instead of only crossing the canvas in a straight or drifting path.
-- **Direction:** Sets the primary travel direction for clouds. Directional Spread can add variation around this angle.
-- **Synchronized Direction:** Uses the active Wind or Duststorm direction for Clouds. When the source direction changes, this effect follows it.
-- **Scale:** Changes the rendered size of clouds. It does not change how many particles are present.
-- **Shadow:** Adds a separate projected shadow beneath clouds to give the effect more depth against the map.
+- **Orbit** — Makes clouds circulate around the effect area instead of only crossing the canvas in a straight or drifting path.
+- **Direction** — Sets the primary travel direction for clouds. Directional Spread can add variation around this angle.
+- **Synchronized Direction** — Lets Clouds follow Wind or Duststorm. A source in the same Region takes priority. With no active source, the effect keeps its own heading.
+- **Scale** — Changes the rendered size of clouds. It does not change how many particles are present.
+- **Shadow** — Adds a separate projected shadow beneath clouds to give the effect more depth against the map.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -62,10 +63,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikiclouds_p",
     "type": "clouds",
@@ -76,13 +77,17 @@ const created = await FXMASTER.api.effects.play({
         "apply": false
       },
       "orbit": false,
-      "scale": 0.27,
-      "speed": 0.27
+      "direction": 270,
+      "scale": 0.27
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikiclouds_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

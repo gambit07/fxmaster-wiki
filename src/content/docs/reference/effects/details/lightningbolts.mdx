@@ -2,7 +2,7 @@
 title: "Lightning Bolts"
 description: "Animated horizontal or top-down lightning bolts with branching and flash synchronization."
 sidebar:
-  order: 25
+  order: 27
   badge:
     text: "FXMaster+"
     variant: caution
@@ -29,24 +29,22 @@ Environmental filters change the Scene surface or atmosphere. They can cover the
 | Effect kind | Filter effect |
 | Category | Environmental |
 | Runtime type | `lightningbolts` |
-| Exposed parameters | 32 |
+| Exposed parameters | 31 |
 
 ## Important controls
 
-- **Lightning Mode:** Selects whether the effect creates horizontal bolts, top-down strikes, or both supported presentations.
-- **Trigger Chance:** Controls the chance that a scheduled lightning event actually produces a visible bolt.
-- **Period:** Sets the approximate time between automatic lightning events. Higher values create longer gaps.
-- **Branchiness:** Controls how many secondary branches split away from the main bolt.
-- **Sync with Lightning Flash:** Triggers the core Lightning flash at the same time as a bolt so the scene brightens with the strike.
-- **Audio Aware:** Allows bass-heavy audio peaks to trigger Lightning Bolts. Use Audio Channels to choose what it listens to and Audio Bass Threshold to control sensitivity.
-- **Above Darkness:** Presents the luminous contribution from Lightning Bolts above Foundry scene darkness. This option is available only on compatible luminous filters.
+- **Lightning Mode** — Selects whether the effect creates horizontal bolts, top-down strikes, or both supported presentations.
+- **Trigger Chance** — Controls the chance that a scheduled lightning event actually produces a visible bolt.
+- **Period** — Sets the approximate time between automatic lightning events. Higher values create longer gaps.
+- **Branchiness** — Controls how many secondary branches split away from the main bolt.
+- **Sync with Lightning Flash** — Triggers the core Lightning flash at the same time as a bolt so the scene brightens with the strike.
+- **Audio Aware** — Allows bass-heavy audio peaks to trigger Lightning Bolts. Use Audio Channels to choose what it listens to and Audio Bass Threshold to control sensitivity.
 
 ## Setup notes
 
 - Lightning Mode selects the bolt presentation; Top Down controls become available for overhead strikes.
 - Trigger Chance and Period control occurrence, while Line Width, Branchiness, Bolt Length, Jitter, Glow, and Brightness shape each bolt.
 - Sync with Lightning Flash coordinates the bolt with the core [Lightning filter](../lightning/).
-- Above Darkness presents the luminous bolt contribution above Foundry scene darkness.
 
 ## Bundled preset usage
 
@@ -63,24 +61,31 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikilightningbolts_f",
     "type": "lightningbolts",
     "options": {
-      "mode": "side",
-      "thickness": 0.5,
-      "branches": 0.5,
-      "brightness": 0.8,
-      "frequency": 0.5
+      "mode": [
+        "horizontal"
+      ],
+      "thickness": 2.2,
+      "branches": 1,
+      "brightness": 1.3,
+      "syncFlash": false,
+      "frequency": 8000
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikilightningbolts_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

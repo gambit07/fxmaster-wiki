@@ -42,19 +42,19 @@ Regions let FXMaster apply particles and filters to specific areas instead of th
   images={[
     {
       src: '/images/screenshots/particle-effects-region-management.webp',
-      alt: 'FXMaster Particle Effects Region behavior showing behavior identity, events, elevation constraints, edge fade, and available particle effect toggles.',
+      alt: 'Part of the Region particle list with Fireflies enabled and other FXMaster+ effects turned off.',
       label: 'Particle Effects',
       caption: 'Add FXMaster: Particle Effects to enable and configure one or more particle effects within the Region.',
-      width: 651,
-      height: 1303,
+      width: 781,
+      height: 984,
     },
     {
       src: '/images/screenshots/filter-effects-region-management.webp',
-      alt: 'FXMaster Filter Effects Region behavior showing behavior identity, events, elevation constraints, and available filter toggles.',
+      alt: 'Region filter list showing Electricity enabled, with the arrow and power button on each row.',
       label: 'Filter Effects',
       caption: 'Add FXMaster: Filter Effects to enable and configure one or more filters within the Region, including per-filter edge fade.',
-      width: 653,
-      height: 1305,
+      width: 781,
+      height: 1379,
     },
   ]}
 />
@@ -62,8 +62,8 @@ Regions let FXMaster apply particles and filters to specific areas instead of th
 1. Draw or select a Region.
 2. Open its behaviors.
 3. Add **FXMaster: Particle Effects** or **FXMaster: Filter Effects**.
-4. Enable the effect types that should appear inside the Region.
-5. Configure each enabled effect.
+4. Use the power button next to an effect to enable it in the Region.
+5. Select the effect name or arrow to expand its controls. Collapsing a row keeps the effect active.
 6. Configure **Events** and **Elevation Constraints** when the Region should not display continuously for every view.
 7. Save the behavior.
 8. Open <span class="fxm-control-label" data-control="layers">Manage Layers</span> and place the Region rows in the intended stack order.
@@ -82,21 +82,21 @@ A single behavior can include more than one effect, and a Region can contain mor
       alt: 'FXMaster Particle Effects Region behavior with a Fire effect expanded to show Region-specific configuration options.',
       label: 'Particle options',
       caption: 'Enable a particle effect in the Region behavior, then expand it to adjust its available Region parameters.',
-      width: 594,
-      height: 699,
+      width: 972,
+      height: 1780,
     },
     {
       src: '/images/screenshots/configure-filter-effect-region.webp',
       alt: 'FXMaster Filter Effects Region behavior with a Fog filter expanded to show Region-specific configuration options, including edge fade.',
       label: 'Filter options',
       caption: 'Enable a filter in the Region behavior, then expand it to configure its layer placement, effect settings, and Region-specific controls.',
-      width: 596,
-      height: 463,
+      width: 972,
+      height: 1236,
     },
   ]}
 />
 
-After an effect is enabled inside the behavior, expand it to configure its available Region options. Particle effects and filters both inherit their normal parameters, and Region-specific controls appear where supported.
+Expand the enabled effect to adjust it. The boxes group each switch or slider with the options it reveals. For Region filters, use **Edge Fade %** to soften the boundary. **Darkness Activation** stays at the bottom of the panel.
 
 
 ## Events
@@ -165,6 +165,7 @@ Individual effect pages combine Scene and Region parameters in one list. A **Reg
 
 Region-only effect controls include:
 
+- **Wind Movement Painting**, **Manual Painting** for Electricity, and **Path Painting** for Lava and Water preview changes during editing. Select **Update Region Behavior** to save. Closing the sheet discards pending brush edits.
 - Every filter includes **Edge Fade %** when it is used through **FXMaster: Filter Effects**. Each enabled filter can use a different edge fade.
 - [Water](../reference/effects/details/water/) includes **Follow Region Path** and **Path Influence**. These controls use the Region geometry to steer Flowing Water.
 - [Animal effects](../particles/creatures/) include **Region Boundary Avoidance** while **Orbit** is off. It steers particles away from the Region edges and holes, independently of Token Avoidance.

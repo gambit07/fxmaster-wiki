@@ -2,7 +2,7 @@
 title: "Summer Leaves"
 description: "Summer leaf particles with selectable variants, top-down and orbit modes, synchronized direction, advanced motion controls, and persistent ground coverage."
 sidebar:
-  order: 40
+  order: 42
   badge:
     text: "FXMaster+"
     variant: caution
@@ -29,7 +29,7 @@ Ambient effects add visible movement without replacing the full weather setup. U
 | Effect kind | Particle effect |
 | Category | Ambient |
 | Runtime type | `summerleaves` |
-| Exposed parameters | 47 |
+| Exposed parameters | 48 |
 
 ## Summer leaf layers
 
@@ -45,11 +45,12 @@ Choose the Variants first, then configure **Spawn Mode**, **Direction**, **Direc
 
 ## Important controls
 
-- **Variants:** Choose which Summer Leaves types can appear. Each leaf type includes both color variants. Empty or invalid selection uses Tree Leaves.
-- **Spawn Mode:** Chooses whether leaves spawn across the view, along the top edge, or along the edge facing into the selected wind direction.
-- **Turbulence:** Adds small independent changes to leaf travel direction.
-- **Background:** Render a persistent field of settled leaves behind the falling effect. The field follows the same stack placement, scene or Region mask, Levels selection, and below-token/tile settings.
-- **Token Trails:** Allow visible token trails to push, spin, and briefly lift nearby settled leaves while moving through them. Displaced leaves settle in their new positions for the current canvas session.
+- **Variants** — Choose which Summer Leaves types can appear. Each leaf type includes both color variants. Empty or invalid selection uses Tree Leaves.
+- **Spawn Mode** — Chooses whether leaves spawn across the view, along the top edge, or along the edge facing into the selected wind direction.
+- **Turbulence** — Adds small independent changes to leaf travel direction.
+- **Background** — Adds a layer of settled particles beneath the moving ones.
+- **Token Trails** — Allow visible token trails to push, spin, and briefly lift nearby settled particles while moving through them. Displaced particles settle in their new positions for the current canvas session.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -69,23 +70,26 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikisummerleaves_p",
     "type": "summerleaves",
     "options": {
       "topDown": true,
-      "direction": 225,
       "density": 0.35,
       "backgroundEnabled": false
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikisummerleaves_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

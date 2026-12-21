@@ -2,7 +2,7 @@
 title: "Magic Crystals"
 description: "Floating magical crystals with orbiting, rainbow tinting, glow, bloom, and spin."
 sidebar:
-  order: 27
+  order: 29
   badge:
     text: "FXMaster+"
     variant: caution
@@ -29,15 +29,16 @@ Ambient effects add visible movement without replacing the full weather setup. U
 | Effect kind | Particle effect |
 | Category | Ambient |
 | Runtime type | `magiccrystals` |
-| Exposed parameters | 20 |
+| Exposed parameters | 21 |
 
 ## Important controls
 
-- **Rainbow:** Cycles crystal colors through a rainbow treatment instead of using only the selected Tint.
-- **Orbit:** Makes magic crystals circulate around the effect area instead of only crossing the canvas in a straight or drifting path.
-- **Spin Speed:** Changes how quickly the crystal sprites rotate while moving.
-- **Glow:** Controls the direct glow around each crystal sprite.
-- **Bloom:** Controls the soft bloom around bright crystal pixels.
+- **Rainbow** — Cycles crystal colors through a rainbow treatment instead of using only the selected Tint.
+- **Orbit** — Makes magic crystals circulate around the effect area instead of only crossing the canvas in a straight or drifting path.
+- **Spin Speed** — Changes how quickly the crystal sprites rotate while moving.
+- **Glow** — Controls the direct glow around each crystal sprite.
+- **Bloom** — Controls the soft bloom around bright crystal pixels.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -59,10 +60,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikimagiccrystals_p",
     "type": "magiccrystals",
@@ -78,8 +79,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikimagiccrystals_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

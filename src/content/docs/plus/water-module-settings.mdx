@@ -18,11 +18,11 @@ FXMaster+ provides a GM-only **Water Options** settings menu. These world settin
   images={[
     {
       src: '/images/screenshots/water-options-modal.webp',
-      alt: 'Water Options window showing Caustics, Vortex Water, Follow Region Path, Waves, and Token Trails feature toggles.',
+      alt: 'Water Options window showing Token Trails, Follow Region Path, Caustics, Waves, and Vortex feature toggles.',
       label: 'Water Options',
-      caption: 'Water Options controls optional Water shader features. This older screenshot also shows Token Trails, which has been removed; the current options are Caustics, Vortex Water, Follow Region Path, and Waves.',
-      width: 530,
-      height: 749,
+      caption: 'The five switches decide which features Water compiles. The notes show the initial compilation cost for each feature.',
+      width: 882,
+      height: 1243,
     },
   ]}
 />
@@ -31,10 +31,11 @@ FXMaster+ provides a GM-only **Water Options** settings menu. These world settin
 
 | Feature | Default | Expected shader impact | Effect controls |
 |---|---:|---|---|
-| Follow Region Path | Enabled | Heavy | Follow Region Path and Path Influence |
-| Caustics | Enabled | Medium-heavy | Caustics, strength, and tint |
+| Token Trails | Enabled | High | Wakes, Stationary Token Ripples, trail width, strength, settle time and elevation threshold |
+| Follow Region Path | Enabled | High | Follow Region Path, brush radius, Path Painting and Path Influence |
+| Caustics | Enabled | Medium-high | Caustics, Caustic Strength and Caustics Tint |
 | Waves | Enabled | Medium | Waves, speed, direction, and strength |
-| Vortex | Enabled | Low | Vortex toggle, size, speed, direction, and strength |
+| Vortex | Enabled | Low | Vortex, Clockwise Rotation, Vortex Center Size, Vortex Speed and Vortex Strength |
 
 ### Change the settings
 
@@ -63,12 +64,16 @@ FXMaster+ provides a GM-only **Water Options** settings menu. These world settin
 
 When a feature is disabled, stored Scene, Region, API, and passive Water configurations are sanitized so the unavailable option cannot remain active invisibly.
 
+On an individual Water effect, raise **Caustics** above zero to show the [strength and tint controls](../../reference/effects/details/water/#caustics-and-refraction). Enable **Flowing Water** or **Waves** to show **Synchronized Direction**. **Vortex** alone does not enable it.
+
 ## Choosing what to enable
 
 Keep commonly used systems enabled when several Scenes need them. Disable **Follow Region Path** when the world does not use path-following Water. The settings remove those controls from Water and reduce the shader work included during its initial setup.
 
 ## Existing effects
 
-Water no longer includes Token Trails or its width, strength, and settle-time controls. Older Water trail options are removed from stored configurations. This does not remove token trails from other effects that still support them.
+Enabling a feature here makes its controls available. Turn on **Token Trails** on the Water effect itself to see wakes. For painted currents, enable **Flowing Water** and **Follow Region Path** in a Region. These Water settings leave Lava’s path controls unchanged.
+
+The first use can pause Foundry while the shader compiles. Water builds the features enabled here together, so switching individual controls on the effect can reuse the same shader.
 
 After changing a feature gate, review active Water rows. A disabled feature is cleared from stored options; re-enabling the world feature does not necessarily restore the previous per-effect value.

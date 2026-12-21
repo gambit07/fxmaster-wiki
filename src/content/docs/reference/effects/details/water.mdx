@@ -2,13 +2,14 @@
 title: "Water"
 description: "Water refraction, caustics, flowing currents, waves, vortices, and Region-path steering."
 sidebar:
-  order: 43
+  order: 45
   badge:
     text: "FXMaster+"
     variant: caution
 ---
 import ParameterTable from '../../../../../components/ParameterTable.astro';
 import EffectShowcase from '../../../../../components/EffectShowcase.astro';
+import ScreenshotPreview from '../../../../../components/ScreenshotPreview.astro';
 
 <div class="fxm-kicker">Environmental reference</div>
 <div class="fxm-badge-row">
@@ -29,29 +30,58 @@ Environmental filters change the Scene surface or atmosphere. They can cover the
 | Effect kind | Filter effect |
 | Category | Environmental |
 | Runtime type | `water` |
-| Exposed parameters | 34 |
+| Exposed parameters | 42 |
 
 ## Major systems
 
-Water is built from several independent systems. They can be combined, but each can also be tuned or disabled without changing the others.
+Combine a current, waves and a vortex, or use Still Water Speed for a quiet surface. To add sound, enable **Sound FX** and choose a stream, river or waterfall from the [PSFX Ambience defaults](../../../../plus/soundfx/#psfx-ambience-defaults).
 
 ### Base surface
 
-**Water Tint**, **Opacity**, **Scale**, **Turbulence**, and **Still Water Speed** define the underlying surface before directional movement is added.
+Adjust **Water Tint**, **Opacity** and **Scale** for the base surface. **Still Water Speed** appears when Flowing Water, Waves and Vortex are all off. Enable Flowing Water or Waves to adjust **Turbulence**.
 
 ### Flow and Region paths
 
 Enable **Flowing Water** for a directional current. **Flow Speed**, **Flow Direction**, and **Flow Strength** control that movement. In a Region Water effect, **Follow Region Path** allows a river or channel drawn as a Region to bend the current, while **Path Influence** controls how strongly the Region path overrides the base direction. These two controls are not shown on Scene Water effects.
 
+**Path Painting** lets a tributary run in a different direction. Set **Brush Radius (Grid Spaces)** and drag **Paint** along the desired current. The arrows show the local heading. **Erase** returns a section to automatic flow. **Clear** removes the painted corrections. Choose **Update Region Behavior** to save them or close the sheet to discard them.
+
+### Token Trails
+
+Enable **Token Trails** for wakes, then adjust **Trail Width**, **Trail Strength** and **Settle Time (Seconds)**. Enable **Stationary Token Ripples** for occasional rings and a slight bob after the token stops.
+
+- **Scene Water** uses **Token Elevation Threshold** to limit wake generation above and below the Level surface. The default is 5 distance units. Use 0 for surface contact only, or clear the field for any elevation.
+- **Region Water** uses the Region’s boundaries. The token center must be inside the Region at the token’s elevation and on an included Level.
+
 ### Waves and vortex
 
-**Waves** adds a second directional layer with its own speed, direction, and strength. The wave direction can differ from the flow direction, which can work well for wind-driven surface movement over a current.
+**Waves** adds surface movement with its own speed, direction and strength. For waves crossing a current, leave **Synchronized Direction** off and set the two headings separately.
 
-**Vortex Water** adds circular movement. Vortex Center Size controls the affected center, while Vortex Speed, Vortex Strength, and Clockwise Rotation control the spin.
+Turn on **Flowing Water** or **Waves** to see **Synchronized Direction** just below the **Vortex** section. When enabled, both headings follow the active [Wind](../wind/) or [Duststorm](../duststorm/) source. Without a source, Water uses the configured headings.
+
+**Vortex** adds circular movement. Vortex Center Size controls the affected center, while Vortex Speed, Vortex Strength, and Clockwise Rotation control the spin.
 
 ### Caustics and refraction
 
-**Caustics** adds moving light patterns with separate strength and tint. **Refraction** controls how strongly the underlying Scene is displaced. Raise them separately because both can affect map, grid, and text readability.
+Raise **Caustics** above zero to widen the moving bands of light. The same box then shows **Caustic Strength** for brightness and **Caustics Tint** for color. Set **Caustics** to zero to hide the bands and collapse the group.
+
+<ScreenshotPreview
+  id="water-caustics"
+  title="Water direction and caustics"
+  variant="tall"
+  images={[
+    {
+      src: '/images/screenshots/water-caustics.webp',
+      alt: 'Flowing Water with Synchronized Direction below Vortex and Caustics expanded to show its strength and tint.',
+      label: 'Water controls',
+      caption: 'At 0.7, Caustics shows both controls. Refraction stays outside the box.',
+      width: 816,
+      height: 1820,
+    },
+  ]}
+/>
+
+**Refraction** displaces the underlying map independently. Lower it if labels or grid lines become hard to read.
 
 :::note[Water module settings]
 Some Water controls are hidden when their world-level feature is disabled. Enable the required group in [Water Module Settings](../../../../plus/water-module-settings/) before configuring it on an effect row.
@@ -59,19 +89,22 @@ Some Water controls are hidden when their world-level feature is disabled. Enabl
 
 ## Important controls
 
-- **Flowing Water:** Enables continuous directional water flow. This moves the surface pattern without enabling waves or a vortex.
-- **Follow Region Path:** Uses the Region path as the local flow direction so rivers and channels can bend through the Region instead of moving in one global direction. Tweak the Flow Strength and Path Influence parameters to achieve natural bending motion for the water based on your specific region path.
-- **Path Influence:** Available only in a Region Water effect while Follow Region Path is enabled. Controls how strongly the Region path overrides the base Flow Direction. Higher values follow the path more closely.
-- **Flow Strength:** Controls how strongly the directional flow displaces and stretches the water surface.
-- **Waves:** Enables a separate directional wave layer over the water surface.
-- **Vortex Water:** Enables rotating water around a central vortex area.
-- **Caustics:** Controls how visible the animated light patterns are on the water surface. Set it to 0 to remove caustics.
-- **Refraction:** Controls how strongly the Water filter bends and distorts the map beneath it.
+- **Flowing Water** — Enables continuous directional water flow. This moves the surface pattern without enabling waves or a vortex.
+- **Flow Strength** — Controls how strongly the directional flow displaces and stretches the water surface.
+- **Follow Region Path** — Uses the Region shape to steer water around bends and islands. Path Painting can redirect individual branches.
+- **Path Influence** — Available only in a Region Water effect while Follow Region Path is enabled. Controls how strongly the Region path overrides the base Flow Direction. Higher values follow the path more closely.
+- **Waves** — Enables a separate directional wave layer over the water surface.
+- **Vortex** — Enables rotating water around a central vortex area.
+- **Synchronized Direction** — Appears for Flowing Water or Waves. Both headings follow the active Wind or Duststorm source. Without a source, each keeps its own heading.
+- **Caustics** — Widens the moving light bands. Set it to 0 to remove them and hide the strength and tint controls.
+- **Refraction** — Controls how strongly the Water filter bends and distorts the map beneath it.
+- **Token Trails** — Adds wakes behind moving tokens and allows ripples around stationary tokens.
+- **Stationary Token Ripples** — Adds occasional ripples and a slight bob after a token comes to rest.
 
 ## Setup notes
 
-- Flow, Waves, Vortex, Turbulence, Caustics, and Refraction are independent systems.
-- Follow Region Path and Path Influence are useful for rivers or channels drawn as Regions.
+- Use Flowing Water or Waves to reveal Turbulence and Synchronized Direction. Vortex can run on its own.
+- For an uneven channel, paint the local current along each branch and check the arrows before saving.
 
 ## Bundled preset usage
 
@@ -85,10 +118,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikiwater_f",
     "type": "water",
@@ -99,14 +132,18 @@ const created = await FXMASTER.api.effects.play({
       },
       "flow": true,
       "flowDirection": 180,
-      "flowStrength": 0.4,
-      "waves": true,
-      "caustics": true
+      "flowStrength": 0.65,
+      "waves": false,
+      "caustics": 0.7
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikiwater_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

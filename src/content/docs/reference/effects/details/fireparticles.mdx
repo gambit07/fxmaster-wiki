@@ -2,7 +2,7 @@
 title: "Fire"
 description: "Animated fire sprites with manual placement, optional light sources, glow, and token-burning visuals."
 sidebar:
-  order: 14
+  order: 15
   badge:
     text: "FXMaster+ · Particle"
     variant: caution
@@ -49,11 +49,11 @@ Enable **Light Source** to create illumination at each placed flame via a Foundr
 
 ## Important controls
 
-- **Variants:** Selects which flame sprite variants can appear. Multiple selections mix different flame sizes and shapes within the same effect.
-- **Manual Placement:** Replaces automatic flame distribution with exact positions placed on the current Scene. Each placed flame can keep its own direction and optional light settings.
-- **Light Source:** Creates and manages Foundry ambient light sources for manually placed fire particles on the current Scene.
-- **Glow:** Controls the brightness of the glow applied around each flame sprite.
-- **Burn Tokens:** Applies a client-side token-shaped pulsing heat and smoke indicator to visible tokens that pass through this particle fire effect.
+- **Variants** — Selects which flame sprite variants can appear. Multiple selections mix different flame sizes and shapes within the same effect.
+- **Manual Placement** — Replaces automatic flame distribution with exact positions placed on the current Scene. Each placed flame can keep its own direction and optional light settings.
+- **Light Source** — Creates and manages Foundry ambient light sources for manually placed fire particles on the current Scene.
+- **Glow** — Controls the brightness of the glow applied around each flame sprite.
+- **Burn Tokens** — Applies a client-side token-shaped pulsing heat and smoke indicator to visible tokens that pass through this particle fire effect.
 
 ## Setup notes
 
@@ -73,10 +73,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikifireparticles_p",
     "type": "fireparticles",
@@ -89,8 +89,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikifireparticles_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

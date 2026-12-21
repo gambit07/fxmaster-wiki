@@ -7,7 +7,7 @@ import ScreenshotPreview from '../../../components/ScreenshotPreview.astro';
 
 <span class="fxm-control-label" data-control="layers">Manage Layers</span> presents active Scene, Region, and API effects in the order FXMaster composites them. **Order** 1 is the highest FXMaster row; larger numbers are processed beneath it.
 
-Tokens, tiles, Scene artwork, lighting, darkness, fog, and vision do not appear as rows. Use each effect’s **Below Tokens**, **Below Tiles**, **Below Foreground**, Scene Level, and vision-related settings to control how the FXMaster stack interacts with those Scene elements.
+Use the **Below Tokens**, **Below Tiles** and **Below Foreground** controls for placement relative to artwork. Restrictions, Scene suppressions, Foundry Grid, and Foundry Darkness/Fog each have their own position.
 
 ## Columns
 
@@ -18,27 +18,39 @@ Tokens, tiles, Scene artwork, lighting, darkness, fog, and vision do not appear 
   images={[
     {
       src: '/images/screenshots/manage-layers.webp',
-      alt: 'Manage Layers showing Rain, Color, and Foundry Grid rows with order, source, owner, and move actions.',
+      alt: 'Manage Layers showing Rain, Foundry Darkness/Fog, Color, and Foundry Grid rows with order, source, owner, and move actions.',
       label: 'Layer rows',
-      caption: 'Manage Layers shows the current FXMaster stack order and provides Move up and Move down actions for each row. When Include Foundry Grid in FX Stack is enabled, Foundry Grid appears as its own row and can be reordered like the other FXMaster rows.',
-      width: 790,
-      height: 426,
+      caption: 'Rain appears above Foundry Darkness/Fog. Color, Wind, and Foundry Grid are below it. Type a new order number or use the arrows to move a row.',
+      width: 1840,
+      height: 936,
     },
   ]}
 />
 
 | Column | What it shows |
 |---|---|
-| Order | The row’s current position in the FXMaster stack. Order 1 is the top FXMaster row. |
-| Effect | The effect’s display name. The smaller line beneath it identifies the row as a Particle, Filter, Suppression, or Grid entry and shows its effect type. |
-| Source | Where the row came from: **Scene**, **Region**, **API**, **API - Macro**, or **API - Preset**. |
-| Owner | The Scene name for Scene and API rows, or the Region name for Region effects and suppression rows. |
+| Order | Editable stack position. Position 1 is the highest row. |
+| Effect | The smaller line under the name reads **Particle**, **Filter**, **Suppression**, or **Restriction**. **Core** identifies Foundry Grid and Foundry Darkness/Fog. |
+| Source | The Scene, Region, Tile, API, API - Macro or API - Preset that supplied the row. |
+| Owner | Identifies the Scene, Region or tile associated with the row. |
 | Level | The Scene Level selection for the row. This column appears in Foundry v14 when the Scene contains more than one Level. **All Levels** means the row is not limited to a smaller selection. |
 | Actions | The **Move up** and **Move down** buttons used to change the row’s position one step at a time. |
 
-When a row uses more than one selected Level, the **Level** column shows the first Level and an ellipsis. Hover the ellipsis to see the additional Levels.
+Hover the **Level** column to read the complete Level list when a long label is truncated.
 
 The optional **Foundry Grid** row appears when the grid is included in the FXMaster stack through its related setting.
+
+## Restrictions
+
+A tile with **Restricts Weather** adds a restriction for filters and particles. A tile can also restrict only one type. A restriction or matching Scene suppression affects rows below it. For example, move a Scene Color filter below the roof restriction to protect the covered area. Moving Color above it lets the filter cover that area again.
+
+## Include Foundry Darkness/Fog in FX Stack
+
+Enable **Include Foundry Darkness/Fog in FX Stack** in the world settings to add the **Foundry Darkness/Fog** row. Move it with the arrows or type an order number. Order 1 puts every effect below it.
+
+In the example above, Rain can appear over fog. Foundry applies lighting and fog to Color, Wind, and the grid. Move Rain below the row to keep rain out of unexplored rooms. Check the result from a player’s view.
+
+This row controls Foundry’s native lighting and fog of war. FXMaster’s Fog particle and Fog filter each keep their own row.
 
 ## Masking and performance
 
@@ -52,7 +64,7 @@ When enabled, **Foundry Grid** appears as a row in <span class="fxm-control-labe
 
 - Effects above **Foundry Grid** can render over the normal grid lines.
 - Effects below **Foundry Grid** remain behind the normal grid lines.
-- Grid highlights and controls remain above FXMaster and are not moved into the stack. The **Disable Grid Movement Highlighting** world setting can hide token movement grid-space highlights separately.
+- Grid highlights and controls remain above FXMaster.
 
 ## Find where a row is configured
 
@@ -60,6 +72,7 @@ Use **Source** and **Owner** together:
 
 - **Scene:** Edit the row through <span class="fxm-control-label" data-control="particle-effects">Particle Effects</span> or <span class="fxm-control-label" data-control="filters">Filter Effects</span> for the Scene named in **Owner**.
 - **API**, **API - Macro**, or **API - Preset:** Review the row through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. **Owner** identifies the Scene receiving it.
+- **Tile** identifies an overhead restriction. Edit the corresponding tile to change what it blocks.
 - **Region:** Open the Region named in **Owner** and edit the FXMaster behavior that created the row.
 
 Suppression rows are also owned by Regions and are configured through the Region behavior rather than an effect management window.
@@ -73,16 +86,18 @@ Suppression rows are also owned by Regions and are configured through the Region
   images={[
     {
       src: '/images/screenshots/manage-layers-grid-highlight.webp',
-      alt: 'Manage Layers with the Reset Order control highlighted in the upper-right corner of the window.',
-      label: 'Reset order',
-      caption: 'Select Reset Order to clear the stored custom order and return the FXMaster stack to its default arrangement.',
-      width: 790,
-      height: 426,
+      alt: 'The Order field for Color selected in Manage Layers.',
+      label: 'Change the order',
+      caption: 'To move Color directly above Foundry Darkness/Fog, change its order from 5 to 4 and press Enter.',
+      width: 1840,
+      height: 936,
     },
   ]}
 />
 
-Use **Move up** and **Move down** in the **Actions** column to move a row one position at a time. Select **Reset order** from the window controls to clear the stored custom order and return to the default stack arrangement.
+Type the destination number in **Order** and press **Enter** or leave the field to move the row. Press **Escape** before leaving to cancel. Headers remain visible while scrolling.
+
+Use **Move up** and **Move down** in the **Actions** column to move a row one position at a time. Open the three-dot menu in the window header and select **Reset order** to clear the stored custom order and return to the default stack arrangement.
 
 Effects created by the Direct Effect API can also request an order. Entries in an `effects` array are treated as the requested top-to-bottom order for newly created rows.
 

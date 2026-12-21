@@ -11,10 +11,10 @@ description: User-facing FXMaster world and client settings, defaults, and perfo
 |---|---|---:|---|
 | Enable Effects | Client | On | Enables effect rendering for the current user; changing it requires a reload |
 | Enable Tooltips | World | On | Shows parameter descriptions in particle and filter configuration |
-| Disable Grid Movement Highlighting | World | Off | Hides Foundry's highlighted grid spaces during token movement on gridded Scenes while leaving movement and measurement unchanged |
-| Tooltip Direction | Client | Up | Places parameter tooltips above, below, left, or right of controls |
+| Tooltip Direction | Client | Automatic | Positions parameter tooltips automatically or on a selected side of the control |
+| Disable FXMaster Controls Button Highlighting | Client | Off | Hides active-effect highlights on the main FXMaster, Particle Effects, Filter Effects, and API Effects buttons. Sound Effects Manager still highlights during playback. |
 | Include Foundry Grid in FX Stack | Client | Off | Allows FXMaster effects to appear over normal grid lines while controls remain above |
-| Display Effects Above Fog/Vision | World | Off | Presents particles and filters above fog/vision while hidden artwork remains masked |
+| Include Foundry Darkness/Fog in FX Stack | World | Off | Adds **Foundry Darkness/Fog** to [Manage Layers](../../regions/manage-layers/). Lighting and fog affect rows below it. Effects above it can appear over unexplored areas. |
 | Apply Region Behaviors to Overhead Levels | World | Off | Allows multi-Level Region effects and suppression in overhead overlays |
 | Enable FXMaster Debugging | World | Off | Writes FXMaster debug, warning, and error messages to the console |
 | Disable Effects For Everybody | World | Off | Emergency world-level rendering override; changing it requires a reload |
@@ -25,11 +25,9 @@ A **client** setting affects only the browser where it is changed. A **world** s
 
 Players can disable local rendering without changing the scene definitions used by everyone else.
 
-## Grid movement highlighting
+## Tooltips and grouped controls
 
-Enable **Disable Grid Movement Highlighting** under **Configure Settings → Module Settings** to hide Foundry's highlighted grid spaces while tokens move across gridded Scenes. Token movement, ruler paths, waypoints, and measurement remain available; only the highlighted movement spaces are removed.
-
-This can keep FXMaster token trails and other movement interactions more visible while a token is being moved.
+**Enable Tooltips** controls help in the effect managers and Region sheets. **Tooltip Direction** defaults to **Automatic** on each client. The module settings keep their descriptions inline. When a switch exposes more controls, an outline groups the related settings. A dashed outline marks the focused slider.
 
 ## Performance-sensitive setting
 

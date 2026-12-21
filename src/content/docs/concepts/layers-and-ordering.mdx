@@ -3,7 +3,7 @@ title: Layers and Ordering
 description: Control FXMaster stack order, place effects below Scene elements, and choose how effects interact with vision and lighting.
 ---
 
-FXMaster combines active Scene, Region, and API effects in one ordered stack. The stack controls the order of FXMaster effects relative to one another. Separate placement controls determine whether an effect is masked below tokens, tiles, foreground artwork, or presented above fog and vision.
+FXMaster combines Scene, Region, and API effects in one stack. Use **Manage Layers** to order them relative to each other, restrictions, and optional Foundry rows. Each effect’s placement controls determine how it interacts with artwork.
 
 ## What each layer control changes
 
@@ -13,21 +13,20 @@ FXMaster combines active Scene, Region, and API effects in one ordered stack. Th
 | Below Tokens | Prevents the effect from drawing over token artwork. |
 | Below Tiles | Prevents the effect from drawing over tile artwork where the effect supports the option. |
 | Below Foreground | Keeps the effect beneath foreground coverage. |
-| Display Effects Above Fog/Vision | Raises eligible effects above fog of war and token vision while preserving hidden artwork masking. |
-| Above Darkness | Presents the luminous contribution from a compatible filter above Foundry scene darkness without changing the filter’s position among other FXMaster rows. |
+| Include Foundry Darkness/Fog in FX Stack | Adds one row for Foundry’s scene lighting, darkness, and fog of war. |
 
-Tokens, tiles, Scene artwork, lighting, and vision are not rows in **Manage Layers**. Their relationship to an effect is controlled by the placement options above.
+A tile that restricts effects adds a restriction row. Place this row above affected effects. Ordinary tiles, tokens and Scene artwork use the placement controls. See [Manage Layers](../../regions/manage-layers/).
 
-## Above Darkness
+## Foundry Darkness/Fog
 
-Compatible luminous filters expose **Above Darkness** as an effect-level option. Enable it when the filter’s luminous contribution should remain visible over Foundry scene darkness. It currently applies to [Lightning](../../reference/effects/details/lightning/), [Lightning Bolts](../../reference/effects/details/lightningbolts/), [Fire](../../reference/effects/details/fire/), [Sunlight](../../reference/effects/details/sunlight/), [Aurora Borealis](../../reference/effects/details/auroraborealis/), and [Neon](../../reference/effects/details/neon/).
+Enable **Include Foundry Darkness/Fog in FX Stack** in the world settings to add **Foundry Darkness/Fog** to [Manage Layers](../../regions/manage-layers/). The setting is off by default. With it off, Foundry handles the scene normally and luminous particles such as Fireworks keep their usual glow.
 
-This option does not move the filter above other FXMaster rows and is separate from **Display Effects Above Fog/Vision**. The latter changes presentation relative to fog of war and token vision, while **Above Darkness** affects only the filter’s luminous contribution relative to scene darkness.
+- **Below the row**, Foundry lights the effect with the scene. Darkness can dim it and fog of war can cover it.
+- **Above the row**, the effect runs on the scene after lighting and fog. It can appear over unexplored areas. Check the result from a player’s view.
 
+For example, place [Neon](../../reference/effects/details/neon/) above the row to keep a sign bright, or below it to let the sign dim with the room. Moving the row affects the entire effect, including its glow. It does not create a light source or grant vision.
 
-### Fireworks above darkness
-
-[Fireworks](../../reference/effects/details/fireworks/) also provides **Above Darkness**, enabled by default. This affects its luminous presentation over Scene darkness; it does not add a Foundry light source.
+**Darkness Activation** still controls when an effect runs. A sign can turn on at dusk and still follow the layer order.
 
 ## Masking and performance
 

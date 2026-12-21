@@ -2,7 +2,7 @@
 title: "Underwater"
 description: "Animated underwater distortion for submerged scenes or other liquid-like visual treatments."
 sidebar:
-  order: 42
+  order: 44
   badge:
     text: "FXMaster"
     variant: tip
@@ -33,12 +33,13 @@ Environmental filters change the Scene surface or atmosphere. They can cover the
 
 ## Important controls
 
-- **Scale:** Changes the size of the moving underwater distortion pattern. Higher values create broader ripples across the scene.
-- **Speed:** Changes how quickly the underwater distortion moves.
+- **Scale** — Sets how far ripples shift the image. Set Scale to 0 to remove the distortion.
+- **Speed** — Controls how quickly the ripple pattern moves. Set Speed to 0 to hold the pattern still.
 
 ## Setup notes
 
-- Speed controls movement while Scale controls the size of the distortion pattern.
+- Ripples stay aligned with the map during a pan. Zooming out keeps the ripple spacing consistent on screen.
+- Raise **Scale** for stronger refraction. Set **Speed** to 0 for a still distortion, or set **Scale** to 0 to remove it.
 - Underwater can pair with [Bubbles](../bubbles/), [Fish](../fish/), or [Water](../water/), but several strong distortion filters in the same area can make the map difficult to read.
 
 ## Bundled preset usage
@@ -55,10 +56,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   filters: [{
     "id": "apiMacro_wikiunderwater_f",
     "type": "underwater",
@@ -69,8 +70,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.filters.stop(created.filters);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.filters.stop(["apiMacro_wikiunderwater_f"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

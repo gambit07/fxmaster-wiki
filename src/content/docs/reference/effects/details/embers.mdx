@@ -2,7 +2,7 @@
 title: "Embers"
 description: "Drifting embers for fires, volcanic scenes, ash, or magical atmospheres."
 sidebar:
-  order: 12
+  order: 13
   badge:
     text: "FXMaster"
     variant: tip
@@ -26,15 +26,16 @@ Ambient effects add visible movement without replacing the full weather setup. U
 | Effect kind | Particle effect |
 | Category | Ambient |
 | Runtime type | `embers` |
-| Exposed parameters | 20 |
+| Exposed parameters | 21 |
 
 ## Important controls
 
-- **Top Down:** Switches Embers to the overhead presentation intended for top-down maps. This changes particle projection and movement, so set it before finalizing scale and direction.
-- **Directional Movement:** Makes embers travel in the configured Direction instead of relying only on the effect's default random movement.
-- **Synchronized Direction:** Uses the active Wind or Duststorm direction for Embers. When the source direction changes, this effect follows it.
-- **Lifetime:** Changes how long individual embers remain active before they are recycled or replaced. Higher values usually allow longer travel paths.
-- **Density:** Changes how many embers are visible or spawned at once. It does not change their size.
+- **Top Down** — Switches Embers to the overhead presentation intended for top-down maps. This changes particle projection and movement, so set it before finalizing scale and direction.
+- **Directional Movement** — Makes embers travel in the configured Direction instead of relying only on the effect's default random movement.
+- **Synchronized Direction** — Lets Embers follow Wind or Duststorm. A source in the same Region takes priority. With no active source, the effect keeps its own heading.
+- **Lifetime** — Changes how long individual embers remain active before they are recycled or replaced. Higher values usually allow longer travel paths.
+- **Density** — Changes how many embers are visible or spawned at once. It does not change their size.
+- **Orbit Direction** — Choose Clockwise or Counterclockwise for a shared direction, or Mixed for particles moving both ways.
 
 ## Setup notes
 
@@ -58,10 +59,10 @@ The table combines the settings available for this effect in Scene and Region co
 
 ## Direct-effect API example
 
-The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. Add a stable `apiMacro_…_p` or `apiMacro_…_f` ID when later macro calls need to update or stop the same row.
+The Direct Effect API creates a separate row shown through <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>. This example uses a stable ID so another macro can stop the same row.
 
 ```js
-const created = await FXMASTER.api.effects.play({
+await FXMASTER.api.effects.play({
   particles: [{
     "id": "apiMacro_wikiembers_p",
     "type": "embers",
@@ -77,8 +78,12 @@ const created = await FXMASTER.api.effects.play({
     }
   }],
 });
+```
 
-await FXMASTER.api.effects.particles.stop(created.particles);
+Run this separately to remove the example by its ID.
+
+```js
+await FXMASTER.api.effects.particles.stop(["apiMacro_wikiembers_p"]);
 ```
 
 For complete API behavior, scene targeting, stack ordering, and toggle groups, see the [Direct Effect API](../../../../automation/effect-api/) guide.

@@ -112,6 +112,7 @@ export default defineConfig({
             { label: 'Overview', link: '/filters/' },
             { label: 'Visual Filters', link: '/filters/visual/' },
             { label: 'Environmental Filters', link: '/filters/environmental/' },
+            { label: 'Wind Movement Painting', link: '/filters/wind-painting/' },
           ],
         },
         {
@@ -131,7 +132,6 @@ export default defineConfig({
             { label: soundEffectsManagerLabel, link: '/plus/soundfx/' },
             { label: 'Custom Particle Effects', link: '/plus/custom-particles/' },
             { label: 'Water Module Settings', link: '/plus/water-module-settings/' },
-            { label: 'Wind Painting', link: '/plus/wind-painting/' },
           ],
         },
         {

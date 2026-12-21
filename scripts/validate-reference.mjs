@@ -84,17 +84,17 @@ function conditionKeys(value) {
 if (!Array.isArray(reference.effects) || reference.effects.length === 0) fail('Reference data has no effects.');
 if (!Array.isArray(reference.customParticleBases) || reference.customParticleBases.length === 0) fail('Reference data has no custom particle bases.');
 if (!Array.isArray(reference.presets) || reference.presets.length === 0) fail('Reference data has no presets.');
-if (reference.referenceFormat !== 3) fail(`Expected reference format 3; found ${reference.referenceFormat ?? 'none'}.`);
+if (reference.referenceFormat !== 4) fail(`Expected reference format 4; found ${reference.referenceFormat ?? 'none'}.`);
 if (!reference.sourceVersions?.core || !reference.sourceVersions?.plus) fail('Reference data is missing source version metadata.');
-if (reference.sourceVersions.core !== '8.4.1') fail(`Expected FXMaster source version 8.4.1; found ${reference.sourceVersions.core}.`);
+if (reference.sourceVersions.core !== '8.4.2') fail(`Expected FXMaster source version 8.4.2; found ${reference.sourceVersions.core}.`);
 if (reference.sourceVersions.plus !== '1.1.16') fail(`Expected FXMaster+ source version 1.1.16; found ${reference.sourceVersions.plus}.`);
 
 const expectedCounts = {
-  effects: 45,
+  effects: 47,
   coreParticles: 16,
-  coreFilters: 8,
+  coreFilters: 9,
   plusParticles: 10,
-  plusFilters: 11,
+  plusFilters: 12,
   customParticleBases: 4,
   presetFamilies: 42,
   presetVariants: 63,
@@ -122,8 +122,7 @@ const effectRuntimeIds = new Set();
 const validGroups = new Set(['ambient', 'creatures', 'environmental', 'foliage', 'visual', 'weather']);
 const manualSoundAvailabilityDetail = 'the matching enabled SoundFX rule uses Multi-Sound Mode = Manual with at least two configured sounds';
 const expectedTokenAvoidanceEffects = new Set(['rats', 'spiders', 'fireflies', 'fish', 'ghosts']);
-const expectedWaterRegionOnlyParameters = new Set(['followRegionPath', 'pathInfluence', 'fadePercent']);
-const expectedAboveDarknessEffects = new Set(['lightning', 'sunlight', 'lightningbolts', 'auroraborealis', 'fire', 'neon', 'fireworks']);
+const expectedWaterRegionOnlyParameters = new Set(['followRegionPath', 'pathInfluence', 'pathBrushRadius', 'pathPaintActions', 'fadePercent']);
 const expectedParticleManagementGroups = new Map([
   ['bats', 'creatures'], ['birds', 'creatures'], ['crows', 'creatures'], ['eagles', 'creatures'],
   ['rats', 'creatures'], ['spiders', 'creatures'], ['fireflies', 'creatures'], ['fish', 'creatures'],
@@ -238,11 +237,15 @@ for (const effect of reference.effects ?? []) {
   if (effect.id === 'water') {
     expectedWaterRegionOnlyParameters.forEach((parameterId) => expectedRegionOnly.add(parameterId));
   }
+  if (effect.id === 'lava') {
+    for (const id of ['pathPaintActions', 'pathInfluence', 'pathBrushRadius', 'followRegionPath', 'bankBlend']) expectedRegionOnly.add(id);
+  }
+  if (['fire', 'lava'].includes(effect.id)) expectedRegionOnly.add('burnTokenRadius');
   for (const parameterId of expectedRegionOnly) {
     if (!actualRegionOnly.has(parameterId)) fail(`${effect.id}.${parameterId} must be included and marked Region-only.`);
   }
   if (effect.id === 'water') {
-    for (const parameterId of ['followRegionPath', 'pathInfluence']) {
+    for (const parameterId of ['followRegionPath', 'pathBrushRadius', 'pathPaintActions', 'pathInfluence']) {
       const parameter = effect.parameters.find((entry) => entry.id === parameterId);
       if (parameter?.availabilityDetail !== 'the Follow Region Path feature is enabled in Water Module Settings') {
         fail(`water.${parameterId} is missing the Water Module Settings availability requirement.`);
@@ -270,19 +273,8 @@ for (const effect of reference.effects ?? []) {
   }
 
 
-  const aboveDarkness = effect.parameters.find((parameter) => parameter.id === 'aboveDarkness');
-  if (expectedAboveDarknessEffects.has(effect.id)) {
-    if (!aboveDarkness) fail(`${effect.id} is missing Above Darkness.`);
-    else {
-      if (aboveDarkness.label !== 'Above Darkness' || aboveDarkness.type !== 'checkbox' || aboveDarkness.default !== (effect.id === 'fireworks')) {
-        fail(`${effect.id}.aboveDarkness has stale parameter metadata.`);
-      }
-      if (!aboveDarkness.description.includes('above Foundry scene darkness')) {
-        fail(`${effect.id}.aboveDarkness is missing its canvas-facing description.`);
-      }
-    }
-  } else if (aboveDarkness) {
-    fail(`${effect.id} unexpectedly exposes Above Darkness.`);
+  if (effect.parameters.some((parameter) => parameter.id === 'aboveDarkness')) {
+    fail(`${effect.id} still exposes the retired darkness override.`);
   }
 
   if (effect.id === 'lightningbolts') {
@@ -290,12 +282,27 @@ for (const effect of reference.effects ?? []) {
     if (thickness?.max !== 3) fail('lightningbolts.thickness must use the current maximum of 3.');
   }
 
+  const controlOrder = effect.parameters.map((parameter) => parameter.id);
+  if (controlOrder.at(-2) !== 'darknessActivationEnabled' || controlOrder.at(-1) !== 'darknessActivationRange') {
+    fail(effect.id + ' must end with the Darkness Activation controls.');
+  }
+  const backgroundStart = controlOrder.indexOf('backgroundEnabled');
+  if (backgroundStart >= 0 && controlOrder.slice(backgroundStart, -2).some((key) => !key.startsWith('background'))) {
+    fail(effect.id + ' must place Background immediately before Darkness Activation.');
+  }
+  if (effect.id === 'water') {
+    const sync = controlOrder.indexOf('synchronizedDirection');
+    if (sync < 1 || controlOrder[sync - 1] !== 'vortexStrength') fail('Water should place Synchronized Direction after the Vortex controls.');
+    const start = controlOrder.indexOf('caustics');
+    if (controlOrder[start + 1] !== 'causticStrength' || controlOrder[start + 2] !== 'causticsTint') fail('Water caustics controls must stay together.');
+  }
+
   if (effect.id === 'predator') {
     const expectedPredatorParameters = [
       'belowTokens', 'belowTiles', 'belowForeground', 'levels',
       'soundFxEnabled', 'soundFxManualSoundIds', 'tokenHeatSeek', 'tokenHeatSeekDispositions',
       'thermalStrength', 'thermalContrast', 'edgeDefinition', 'scanlineStrength',
-      'noise', 'speed', 'lineWidth', 'darknessActivationEnabled', 'darknessActivationRange', 'fadePercent',
+      'noise', 'speed', 'lineWidth', 'fadePercent', 'darknessActivationEnabled', 'darknessActivationRange',
     ];
     if (JSON.stringify(effect.parameters.map((parameter) => parameter.id)) !== JSON.stringify(expectedPredatorParameters)) {
       fail('Predator does not match the reviewed thermal-scan and token heat-seeking parameter list.');
@@ -310,12 +317,12 @@ for (const effect of reference.effects ?? []) {
     if (effect.package !== 'plus' || effect.kind !== 'filter' || effect.group !== 'visual') {
       fail('Neon has incorrect package, kind, or group metadata.');
     }
-    if (effect.parameterCount !== 48) fail(`Neon must expose 48 parameters; found ${effect.parameterCount}.`);
+    if (effect.parameterCount !== 47) fail(`Neon must expose 47 parameters; found ${effect.parameterCount}.`);
     const parameterMap = new Map(effect.parameters.map((parameter) => [parameter.id, parameter]));
     for (const parameterId of [
       'sourceColorMode', 'detectionMode', 'colorFamilies', 'customSourceColor1', 'customSourceColor5',
       'customColorRange', 'customShadeRange', 'mode', 'outlineWidth', 'pulseEnabled', 'slideEnabled',
-      'flickerEnabled', 'aboveDarkness',
+      'flickerEnabled',
     ]) {
       if (!parameterMap.has(parameterId)) fail(`Neon is missing ${parameterId}.`);
     }
@@ -376,7 +383,7 @@ for (const effect of reference.effects ?? []) {
     if (!importantSection) {
       fail(`Detail page ${effect.id} has no Important controls section.`);
     } else {
-      const controls = [...importantSection[1].matchAll(/^- \*\*(.+?):\*\*/gm)].map((match) => match[1]);
+      const controls = [...importantSection[1].matchAll(/^- \*\*(.+?)(?::\*\*|\*\* —)/gm)].map((match) => match[1]);
       if (controls.length < 2) fail(`Detail page ${effect.id} lists fewer than two important controls.`);
       if (importantSection[1].includes('Primary controls:')) fail(`Detail page ${effect.id} contains the generic Primary controls fallback.`);
       if (importantSection[1].includes('**Sound FX:**')) fail(`Detail page ${effect.id} uses Sound FX as a generic important control.`);
@@ -400,7 +407,7 @@ for (const effect of reference.effects ?? []) {
 }
 
 const expectedCustomBaseParameters = new Map([
-  ['custom-directional-drift', 35],
+  ['custom-directional-drift', 36],
   ['custom-ambient-float', 31],
   ['custom-manual-placement', 35],
   ['custom-sound-only', 2],
@@ -483,7 +490,7 @@ for (const customBase of reference.customParticleBases ?? []) {
     if (!importantSection) {
       fail(`Custom base page ${customBase.id} has no Important controls section.`);
     } else {
-      const controls = [...importantSection[1].matchAll(/^- \*\*(.+?):\*\*/gm)].map((match) => match[1]);
+      const controls = [...importantSection[1].matchAll(/^- \*\*(.+?)(?::\*\*|\*\* —)/gm)].map((match) => match[1]);
       if (controls.length < 2) fail(`Custom base page ${customBase.id} lists fewer than two important controls.`);
       for (const label of controls) {
         if (!customBase.parameters.some((parameter) => parameter.label === label)) {
@@ -524,7 +531,6 @@ if (!livingShadows || livingShadows.package !== 'plus' || livingShadows.kind !==
   if (livingShadows.parameterCount !== 49) fail('Living Shadows must include 49 Scene and Region parameter entries.');
   if (params.get('belowTokens')?.default !== true) fail('Living Shadows must default Below Tokens to On.');
   if (params.get('manualPlacement')?.default !== false) fail('Living Shadows must default to automatic placement.');
-  if (params.has('aboveDarkness')) fail('Living Shadows does not expose Above Darkness.');
   for (const id of ['density', 'lingerTime', 'fadeTime', 'apparitionFrequency']) {
     if (params.get(id)?.hideWhen?.manualPlacement !== true) fail(`Living Shadows ${id} must be hidden in Manual Placement.`);
   }
@@ -594,7 +600,7 @@ if (!fireworks || fireworks.kind !== 'particle' || fireworks.group !== 'ambient'
 }
 for (const effect of reference.effects.filter((effect) => effect.kind === 'particle' && effect.group === 'creatures')) {
   const boundary = effect.parameters.find((parameter) => parameter.id === 'regionBoundaryAvoidance');
-  if (boundary?.default !== false || !boundary?.regionOnly || JSON.stringify(boundary.hideWhen) !== JSON.stringify({ orbit: true })) {
+  if (boundary?.default !== true || !boundary?.regionOnly || JSON.stringify(boundary.hideWhen) !== JSON.stringify({ orbit: true })) {
     fail(`${effect.id} has stale Region Boundary Avoidance metadata.`);
   }
 }
@@ -605,18 +611,41 @@ if (reference.effects.some((effect) => effect.id === 'sakurabloom')) fail('Legac
 const legacySakura = read(path.join(docsRoot, 'reference/effects/details/sakurabloom.mdx'));
 if (!legacySakura.includes('hidden: true') || !legacySakura.includes('../sakurablossoms/') || legacySakura.includes('<ParameterTable')) fail('The legacy Sakura Bloom route must direct users to current Sakura Blossoms without an obsolete parameter table.');
 const sakura = reference.effects.find((effect) => effect.id === 'sakurablossoms');
-if (sakura?.parameterCount !== 37) fail('Sakura Blossoms must include its consolidated movement modes.');
+if (sakura?.parameterCount !== 38) fail('Sakura Blossoms must include its consolidated movement modes.');
 for (const id of ['topDown', 'orbit', 'directionalMovement', 'direction', 'synchronizedDirection', 'backgroundEnabled']) {
   if (!sakura?.parameters.some((parameter) => parameter.id === id)) fail(`Sakura Blossoms is missing ${id}.`);
 }
 const water = reference.effects.find((effect) => effect.id === 'water');
-if (water?.parameterCount !== 34 || water.parameters.some((parameter) => parameter.id.startsWith('tokenTrail'))) fail('Water still contains removed Token Trails parameters.');
+if (!water?.parameters.find((p) => p.id === 'tokenTrailElevationThreshold')?.sceneOnly) fail('The Water wake threshold must be Scene only.');
+if (water?.parameterCount !== 42) fail('Water must include its Region and token controls.');
+for (const id of ['tokenTrailsEnabled', 'bobStationaryTokens', 'tokenTrailSettleTime', 'tokenTrailWidth', 'tokenTrailStrength', 'tokenTrailElevationThreshold']) {
+  if (!water?.parameters.find((p) => p.id === id)?.availabilityDetail?.includes('Token Trails')) fail('Missing Water feature gate for ' + id);
+}
+for (const effect of reference.effects) {
+  const parameters = new Map(effect.parameters.map((p) => [p.id, p]));
+  if (parameters.has('orbit') && !parameters.get('orbitDirection')?.options?.mixed) fail('Missing Orbit Direction for ' + effect.id);
+  if (['wind', 'duststorm'].includes(effect.id)) {
+    if (parameters.get('directionRandomization')?.display?.max !== 360 || parameters.get('directionRandomizationRadius')?.display?.max !== 180) fail('Incorrect degree display for ' + effect.id);
+  }
+  if (effect.id === 'snowstorm' && (parameters.get('backgroundSweepEnabled')?.showWhen || parameters.get('scale')?.default !== 0.2)) fail('Snowstorm needs independent Sweeping Snow and the current flake scale.');
+}
+for (const [id, tier, required] of [
+  ['wind', 'core', ['manualPlacement', 'highlightOnlyDistortion', 'manualPaintActions']],
+  ['fire', 'plus', ['burnTokens', 'burnTokenDuration']],
+  ['lava', 'plus', ['burnTokens', 'surgingFlow', 'backgroundMode', 'backgroundDuration', 'bubbleSize', 'bankBlend']],
+  ['electricity', 'plus', ['manualPlacement', 'pulseLength', 'persistentArc', 'placementActions']],
+  ['fireflies', 'plus', ['glow', 'glowSize', 'flashRate', 'wander', 'orbitDirection']],
+]) {
+  const effect = reference.effects.find((row) => row.id === id);
+  if (effect?.package !== tier) fail('Incorrect module for ' + id);
+  for (const key of required) if (!effect?.parameters.some((p) => p.id === key)) fail(id + ' is missing ' + key);
+}
 const eventsGuide = read(path.join(docsRoot, 'regions/index.mdx'));
 for (const text of ['## Events', '| Token Enters |', '| Token Enters and Token Exits |', '| Token Exits only |', 'last eligible token', 'Keep a GM connected', 'Always Visible for GM', 'Specific Tokens POV', 'disable and re-enable', 'does not expose this Events selector', '../reference/effects/details/fireworks/']) {
   if (!eventsGuide.includes(text)) fail(`Region event guidance is missing: ${text}`);
 }
 const waterFeatureGuide = read(path.join(docsRoot, 'plus/water-module-settings.mdx'));
-if (/^\| Token Trails \|/m.test(waterFeatureGuide) || !waterFeatureGuide.includes('This older screenshot')) fail('Water module settings must distinguish removed trails from the historical screenshot.');
+if (!waterFeatureGuide.includes('| Token Trails | Enabled | High |') || !waterFeatureGuide.includes('Stationary Token Ripples')) fail('Water Options must document the Token Trails feature.');
 
 const detailPages = docFiles.filter((filePath) => relative(filePath).startsWith('src/content/docs/reference/effects/details/'));
 for (const detailPage of detailPages) {
@@ -701,7 +730,9 @@ for (const phrase of [
   'masking layers such as **Below Tokens**, **Below Tiles**, **Below Foreground**, suppression Regions, and other Region or tile restrictions;',
   'particle effect density;',
   'Windows display scale, browser display scale, Foundry version, System version',
-  'if you may have removed a default rule or would like to reset them to their default state.',
+  '**Reset PSFX Rules to Default**',
+  'restores all five defaults',
+  'keeps custom rules',
   'deleted manually from <span class="fxm-control-label" data-control="api-effects">Manage API Effects</span>',
 ]) {
   if (!troubleshootingSource.includes(phrase)) fail(`Troubleshooting is missing requested guidance: ${phrase}`);
@@ -824,7 +855,7 @@ for (const customBaseId of expectedCustomBaseParameters.keys()) {
 }
 
 const homeContent = read(path.join(docsRoot, 'index.mdx'));
-if (!homeContent.includes('[Browse all 45 effects →]')) fail('The home page has a stale effect count.');
+if (!homeContent.includes('[Browse all 47 effects →]')) fail('The home page has a stale effect count.');
 
 const ogImagePath = path.join(root, 'public/og-image-1.0.4.png');
 if (!fs.existsSync(ogImagePath)) fail('The refreshed 1.0.4 social preview image is missing.');
@@ -841,15 +872,15 @@ for (const marker of [
 }
 
 const packageJson = JSON.parse(read(path.join(root, 'package.json')));
-if (packageJson.version !== '1.0.7') fail(`Expected package version 1.0.7; found ${packageJson.version}.`);
+if (packageJson.version !== '1.0.11') fail(`Expected package version 1.0.11; found ${packageJson.version}.`);
 
 const installationContent = read(path.join(docsRoot, 'getting-started/installation.mdx'));
 if (!installationContent.includes('../../plus/access/')) fail('Installation does not link to Accessing FXMaster+.');
 
 const comparisonSource = read(path.join(docsRoot, 'getting-started/fxmaster-vs-plus.mdx'));
 for (const phrase of [
-  'FXMaster+ adds 21 more effects:',
-  '- 11 filter effects, including',
+  'FXMaster includes 25 built-in effects.', 'FXMaster+ adds 22 more effects.', '/reference/effects/details/electricity/', '/reference/effects/details/lava/',
+  '- 12 filter effects, including',
   '/reference/effects/details/neon/',
 ]) {
   if (!comparisonSource.includes(phrase)) fail(`FXMaster vs. FXMaster+ has stale effect totals or listings: ${phrase}`);
@@ -883,13 +914,10 @@ for (const marker of [
 ]) {
   if (!settingsMarkdownContentSource.includes(marker)) fail(`MarkdownContent is missing an Automation screenshot integration marker: ${marker}`);
 }
-for (const phrase of [
-  '| Disable Grid Movement Highlighting | World | Off |',
-  '## Grid movement highlighting',
-  'Token movement, ruler paths, waypoints, and measurement remain available',
-]) {
-  if (!settingsSource.includes(phrase)) fail(`Settings is missing Disable Grid Movement Highlighting guidance: ${phrase}`);
+for (const phrase of ['| Tooltip Direction | Client | Automatic |', '| Disable FXMaster Controls Button Highlighting | Client | Off |', '| Include Foundry Darkness/Fog in FX Stack | World | Off |']) {
+  if (!settingsSource.includes(phrase)) fail('Missing current setting ' + phrase);
 }
+if (settingsSource.includes('Disable Grid Movement Highlighting')) fail('Settings lists a removed control.');
 
 const particleOverviewSource = read(path.join(docsRoot, 'particles/index.mdx'));
 for (const phrase of [
@@ -931,8 +959,8 @@ for (const [control, label] of foundryControlLabels) {
 if (!sceneControlsSource.includes('Opens the module overview with descriptions and videos for common tasks.')) {
   fail('Scene Controls is missing the requested FXMaster Tools Overview description.');
 }
-if (!sceneControlsSource.includes('The controls can indicate that Scene, Region, API, or SoundFX content is active. A control highlight means that the related runtime has an active effect.')) {
-  fail('Scene Controls is missing the revised active-effect indicator wording.');
+if (!sceneControlsSource.includes('Disable FXMaster Controls Button Highlighting') || !sceneControlsSource.includes('**Sound Effects Manager** still lights up during playback')) {
+  fail('Scene Controls must cover the client highlighting setting and the Sound Effects Manager exception.');
 }
 if (sceneControlsSource.includes('active data; it does not necessarily mean that the management window is open')) {
   fail('Scene Controls still contains the removed runtime-data wording.');
@@ -1000,7 +1028,7 @@ for (const column of ['Order', 'Effect', 'Source', 'Owner', 'Level', 'Actions'])
 for (const phrase of ['Move up', 'Move down', 'Reset order', 'API - Macro', 'API - Preset', 'All Levels']) {
   if (!manageLayersSource.includes(phrase)) fail(`Manage Layers is missing the Foundry-facing label or value: ${phrase}`);
 }
-for (const phrase of ['## Include Foundry Grid in FX Stack', '**Include Foundry Grid in FX Stack**', '**Foundry Grid** row', 'Grid highlights and controls remain above FXMaster', '**Disable Grid Movement Highlighting** world setting']) {
+for (const phrase of ['## Include Foundry Grid in FX Stack', '**Include Foundry Grid in FX Stack**', '**Foundry Grid** row', 'Grid highlights and controls remain above FXMaster', '**Include Foundry Darkness/Fog in FX Stack**', '**Foundry Darkness/Fog** row', 'Type the destination number']) {
   if (!manageLayersSource.includes(phrase)) fail(`Manage Layers is missing the Foundry Grid stack setting guidance: ${phrase}`);
 }
 if (!manageLayersSource.includes('Disable the suspected row through')) fail('Manage Layers is missing the revised Disable suspected row wording.');
@@ -1010,15 +1038,16 @@ for (const phrase of ['## Masking and performance', '**Below Tokens**', '**Below
 }
 const manageLayersColumnsSection = manageLayersSource.split('## Columns\n')[1]?.split('\n## ')[0] ?? '';
 const manageLayersReorderingSection = manageLayersSource.split('## Reordering\n')[1]?.split('\n## ')[0] ?? '';
-const foundryGridCaption = 'Manage Layers shows the current FXMaster stack order and provides Move up and Move down actions for each row. When Include Foundry Grid in FX Stack is enabled, Foundry Grid appears as its own row and can be reordered like the other FXMaster rows.';
+const foundryGridCaption = 'Rain appears above Foundry Darkness/Fog. Color, Wind, and Foundry Grid are below it.';
 if (!manageLayersColumnsSection.includes("src: '/images/screenshots/manage-layers.webp'")) fail('The Manage Layers Columns section is missing the Layer rows screenshot.');
-if (manageLayersColumnsSection.includes('manage-layers-grid-highlight.webp')) fail('The Foundry Grid highlighted screenshot must not remain attached to the Columns section.');
+if (manageLayersColumnsSection.includes('manage-layers-grid-highlight.webp')) fail('The order input screenshot must not remain attached to the Columns section.');
+if (!manageLayersColumnsSection.includes('**Core** identifies Foundry Grid and Foundry Darkness/Fog')) fail('The Layers guide must identify both Core rows.');
 if (!manageLayersColumnsSection.includes(foundryGridCaption)) fail('The Layer rows screenshot is missing the Foundry Grid caption text.');
 const reorderingScreenshotPosition = manageLayersReorderingSection.indexOf('manage-layers-grid-highlight.webp');
 const reorderingInstructionsPosition = manageLayersReorderingSection.indexOf('Use **Move up**');
-if (reorderingScreenshotPosition < 0) fail('The Reordering section is missing the Foundry Grid highlighted screenshot.');
+if (reorderingScreenshotPosition < 0) fail('The Reordering section is missing the order input screenshot.');
 if (reorderingInstructionsPosition < 0 || reorderingScreenshotPosition > reorderingInstructionsPosition) {
-  fail('The Foundry Grid highlighted screenshot must appear before the Reordering instructions.');
+  fail('The order input screenshot must appear before the Reordering instructions.');
 }
 const layersOrderingPerformanceSource = read(path.join(docsRoot, 'concepts/layers-and-ordering.mdx'));
 for (const phrase of ['## Masking and performance', '**Below Tokens**', '**Below Tiles**', '**Below Foreground**', 'suppression Regions', 'added performance cost']) {
@@ -1065,11 +1094,11 @@ for (const phrase of ['**Sound FX:**', '**Sound FX Sounds:**', 'does not create 
   if (!soundOnlySource.includes(phrase)) fail(`Sound Only custom-base page is missing required guidance: ${phrase}`);
 }
 
-const windPaintingSource = read(path.join(docsRoot, 'plus/wind-painting.mdx'));
-for (const phrase of ['data-control="filters">Filter Effects</span>', '**FXMaster: Filter Effects**', '**Manual Painting**', '**Brush Radius (Grid Spaces)**', '**Painting**', '**Paint**', '**Erase**', '**Clear**']) {
+const windPaintingSource = read(path.join(docsRoot, 'filters/wind-painting.mdx'));
+for (const phrase of ['data-control="filters">Filter Effects</span>', '**FXMaster: Filter Effects**', '**Wind Movement Painting**', '**Highlight-Only Distortion**', '**Brush Radius (Grid Spaces)**', '**Painting**', '**Paint**', '**Erase**', '**Clear**']) {
   if (!windPaintingSource.includes(phrase)) fail(`Wind Painting is missing the Foundry-facing field or action: ${phrase}`);
 }
-if (windPaintingSource.includes('Enable **Manual Placement**')) fail('Wind Painting incorrectly refers to Manual Placement instead of Manual Painting.');
+if (windPaintingSource.includes('**Manual Painting**')) fail('Wind must use Wind Movement Painting.');
 
 const customParticlesSource = read(path.join(docsRoot, 'plus/custom-particles.mdx'));
 for (const phrase of ['data-control="user-particles">Manage User Particle Effects</span>', '**User Particle Effects**', '**Add Effect**', '| Custom Particle Name |', '| Base Effect |', '| Group |', '| Textures |', '| Icon |']) {
@@ -1121,8 +1150,9 @@ for (const phrase of [
   '| Caustics |',
   '| Waves |',
   '| Vortex |',
-  '| Heavy |',
-  '| Medium-heavy |',
+  '| Token Trails |',
+  '| High |',
+  '| Medium-high |',
   '| Medium |',
   '| Low |',
 ]) {
@@ -1135,10 +1165,9 @@ for (const phrase of [
   '## Manage API-created effects',
   '**API - Preset**',
   'Manage API Effects',
-  '| `aboveDarkness` | Boolean |',
-  '### Above Darkness',
-  'aboveDarkness: false',
-  '/reference/effects/details/neon/',
+  '### Darkness and fog',
+  '**Foundry Darkness/Fog**',
+  '/regions/manage-layers/',
 ]) {
   if (!presetApiSource.includes(phrase)) fail(`Preset API is missing requested guidance: ${phrase}`);
 }
@@ -1201,7 +1230,7 @@ for (const phrase of [
   '[Rain](../../reference/effects/details/rain/), [Hail](../../reference/effects/details/hail/), [Snow](../../reference/effects/details/snow/), [Snowstorm](../../reference/effects/details/snowstorm/), [Embers](../../reference/effects/details/embers/), and related effects expose overhead behavior.',
   'Token interaction parameters allow moving tokens to disturb a persistent background surface.',
   'Background surfaces add persistent state and interaction work. Enable only the features needed for a given scene.',
-  '**Disable Grid Movement Highlighting** under **Configure Settings → Module Settings**',
+  '**Sweeping Snow**', 'details/lava/',
 ]) {
   if (!topDownSource.includes(phrase)) fail(`Top-Down and Backgrounds is missing requested user-facing guidance: ${phrase}`);
 }
@@ -1236,10 +1265,10 @@ for (const phrase of [
   'Particle rows follow the same stack order.',
   '**[Rain](../../reference/effects/details/rain/) above [Fog](../../reference/effects/details/fog-filter/):**',
   '**[Fog](../../reference/effects/details/fog-filter/) above [Rain](../../reference/effects/details/rain/):**',
-  '| Above Darkness |',
-  '## Above Darkness',
+  '## Foundry Darkness/Fog',
+  '**Darkness Activation**',
   '/reference/effects/details/neon/',
-  'Display Effects Above Fog/Vision',
+  'Include Foundry Darkness/Fog in FX Stack',
 ]) {
   if (!layersOrderingSource.includes(phrase)) fail(`Layers and Ordering is missing requested guidance: ${phrase}`);
 }
@@ -1301,6 +1330,14 @@ if (suppressionSource.includes('## Pipeline-specific tile restrictions')) {
 }
 
 const soundEffectsManagerSource = read(path.join(docsRoot, 'plus/soundfx.mdx'));
+const defaultSounds = soundEffectsManagerSource.split('## PSFX Ambience defaults')[1]?.split('\n## ')[0] ?? '';
+for (const effectId of ['water', 'rain', 'wind', 'lightning', 'lightningbolts']) {
+  if (!defaultSounds.includes('/details/' + effectId + '/')) fail('Missing PSFX Ambience default for ' + effectId);
+}
+for (const choice of ['Stream', 'River', 'Waterfall']) {
+  if (!defaultSounds.includes(choice)) fail('Missing Water sound choice ' + choice);
+}
+
 for (const phrase of [
   '**Environmental Sounds** and **Token Movement Sounds** are independent controls',
   'both are enabled by default',
@@ -1752,6 +1789,8 @@ for (const sourceFile of screenshotReferenceFiles) {
 }
 
 const expectedEffectShowcases = {
+  lava: ['/videos/lava.mp4', 'Preview shows molten channels flowing between plates of dark crust.'],
+  electricity: ['/videos/electricity.mp4', 'Preview shows a field of electrical currents and paths painted across a second map.'],
   livingshadows: ['/videos/living-shadows.mp4', 'Preview shows Living Shadows with glowing eyes and mouths'],
   auroraborealis: ['/videos/aurora-borealis.mp4', 'Preview shows Aurora Borealis being played in Horizon mode'],
   bubbles: ['/videos/bubbles.mp4', 'Preview shows Bubbles being played with Token Trails enabled'],
@@ -1778,7 +1817,7 @@ const expectedEffectShowcases = {
   sunlight: ['/videos/sunlight.mp4', 'Preview shows Sunlight with Parallel mode disabled'],
   underwater: ['/videos/fish.mp4', 'Preview shows Underwater and Fish enabled together'],
   water: ['/videos/water.mp4', 'Preview shows Water enabled for a Region with Flowing Water and Follow Region Path enabled'],
-  wind: ['/videos/wind.mp4', 'Preview shows Wind and Summer Leaves enabled together, with Wind in Manual Painting mode'],
+  wind: ['/videos/wind.mp4', 'Preview shows Wind and Summer Leaves enabled together, with Wind Movement Painting enabled'],
   windwisps: ['/videos/wind-wisps.mp4', 'Preview shows Wind Wisps and Wind enabled together'],
 };
 for (const [effectId, [videoPath, description]] of Object.entries(expectedEffectShowcases)) {
@@ -1795,6 +1834,17 @@ for (const [effectId, [videoPath, description]] of Object.entries(expectedEffect
 }
 if (fs.existsSync(path.join(root, 'public/videos/sakura-blossom.mp4'))) {
   fail('The retired sakura-blossom.mp4 asset is still present; Sakura Blossoms must use sakura-blossoms.mp4.');
+}
+
+const electricityPreview = read(path.join(docsRoot, 'reference/effects/details/electricity.mdx'));
+for (const credit of [
+  { name: 'Zach Moeller', url: 'https://www.patreon.com/zachmoeller/home' },
+  { name: 'Cze & Peku', url: 'https://www.czepeku.com/' },
+]) {
+  if (!electricityPreview.includes(JSON.stringify(credit))) fail('Electricity is missing its map credit for ' + credit.name);
+}
+if (/<EffectShowcase[^>]*map(?:Credits|Name|Url)=/.test(read(path.join(docsRoot, 'reference/effects/details/lava.mdx')))) {
+  fail('The Lava preview has no visible map.');
 }
 
 const expectedMapMakerCredits = {
